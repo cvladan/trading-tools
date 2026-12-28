@@ -9,8 +9,6 @@
   "markets": [
     "Browser"
   ],
-  "visual": "watchlist",
-  "capture": "Show the same watchlist badge before and during hover, plus an ordinary instrument displaying its Last price on row hover.",
   "source": "SVKO TradingView Watchlist.user.js",
   "licence": "SVKO 1.0",
   "install": [
@@ -22,7 +20,24 @@
     "tradingview-links",
     "info"
   ],
-  "diagram": "Example watchlist price interaction"
+  "illustration": "A pointer lifts a paper flap beside NVDA to reveal an example price.",
+  "screenshots": [
+    {
+      "file": "watchlist",
+      "label": "Change",
+      "description": "The percentage beside AAPL shows the move outside normal trading hours. The Last column still shows the regular session price."
+    },
+    {
+      "file": "watchlist-price",
+      "label": "Hover",
+      "description": "Hover over the AAPL percentage to see the calculated price. A rounded percentage can make this estimate differ slightly from the quote."
+    },
+    {
+      "file": "watchlist-regular",
+      "label": "Last price",
+      "description": "Gold has no extended session badge here. Hover over its row to see the Last price in white beside the symbol."
+    }
+  ]
 }
 ---
 

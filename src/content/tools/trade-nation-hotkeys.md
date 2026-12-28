@@ -10,8 +10,6 @@
     "Trade Nation",
     "TradeDirect365"
   ],
-  "visual": "hotkeys",
-  "capture": "Use a demo account. Show the configured hotkeys and an entry, stop and take profit overlay. Do not place a live trade for the capture.",
   "source": "SVKO Trade Nation Hotkeys.user.js",
   "licence": "SVKO 1.0",
   "install": [
@@ -22,7 +20,14 @@
   "related": [
     "trading-statistics"
   ],
-  "diagram": "From a manual shortcut to a broker request"
+  "illustration": "The Ctrl, Alt and B keys sit in front of price candles.",
+  "screenshots": [
+    {
+      "file": "trade-nation-hotkeys",
+      "label": "Position overlay",
+      "description": "The blue line shows the entry at 140.00. The orange stop sits at 138.50 and the green take profit level at 142.75. The shortcut reminder appears at the bottom."
+    }
+  ]
 }
 ---
 

@@ -6,10 +6,9 @@
   "summary": "Read new TradingView alert messages aloud through OpenRouter and reuse saved recordings when the same message returns.",
   "label": "Spoken alerts",
   "order": 11,
-  "markets": ["Browser"],
-  "visual": "alert-speech",
-  "diagram": "From a new alert to a spoken message",
-  "capture": "Show a new example alert and the speech status without revealing API keys or private alert messages.",
+  "markets": [
+    "Browser"
+  ],
   "source": "SVKO TradingView Alert Speech.user.js",
   "licence": "SVKO 1.0",
   "install": [
@@ -19,7 +18,19 @@
     "Use Test speech to check the current settings, then choose Save to keep them. Testing alone does not save settings.",
     "If playback is blocked, click Enable audio in the chart's speech panel. Trigger a new alert to check the complete flow."
   ],
-  "related": ["custom-sounds", "tradingview-ai", "tab-titles"]
+  "related": [
+    "custom-sounds",
+    "tradingview-ai",
+    "tab-titles"
+  ],
+  "illustration": "A megaphone reads out an Apple alert.",
+  "screenshots": [
+    {
+      "file": "alert-speech",
+      "label": "Speech settings",
+      "description": "The [say:en] tag sets English for this test message. Enter your own OpenRouter key to generate speech. The example leaves the key blank."
+    }
+  ]
 }
 ---
 

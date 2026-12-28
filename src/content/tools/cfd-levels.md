@@ -10,8 +10,6 @@
     "Indices",
     "CFDs"
   ],
-  "visual": "levels",
-  "capture": "Show an NQ or ES CFD chart with the 0% basis, upper and lower levels, current price label and active mapped source.",
   "source": "SVKO_CFD_NQ-ES_Levels.pine",
   "licence": "SVKO 1.0",
   "publication": "https://www.tradingview.com/script/VWtZmFRE-SVKO-CFD-NQ-ES-Levels/",
@@ -25,7 +23,19 @@
     "real-volume",
     "symbol-mapper"
   ],
-  "diagram": "Worked example: percentage levels on a CFD chart"
+  "illustration": "A wooden ruler measures how far the candles sit above or below the 0% line.",
+  "screenshots": [
+    {
+      "file": "cfd-levels",
+      "label": "USTEC · 5 min",
+      "description": "The white line marks the 0% basis at 28,000.5. The label beside the last candle puts the USTEC CFD 0.86% below that level."
+    },
+    {
+      "file": "cfd-levels-stock",
+      "label": "Apple · 15 min",
+      "description": "On Apple’s Nasdaq chart, the previous close of 342.43 sets the 0% level. The last candle sits just below the +1% line."
+    }
+  ]
 }
 ---
 

@@ -11,8 +11,6 @@
     "Indices",
     "CFDs"
   ],
-  "visual": "volume",
-  "capture": "Show the CFD price chart, external volume columns and Real VWAP. Include the active formula and name every source.",
   "source": "SVKO_CFD_Stocks_and_NQ-ES_Real_Volume.pine",
   "licence": "SVKO 1.0",
   "publication": "https://www.tradingview.com/script/ulDZ4fEm-SVKO-CFD-Stocks-NQ-ES-Real-Volume/",
@@ -27,7 +25,19 @@
     "info",
     "cfd-levels"
   ],
-  "diagram": "How external volume reaches your CFD chart"
+  "illustration": "A stack of share certificates forms the tallest volume bar beneath the candles.",
+  "screenshots": [
+    {
+      "file": "real-volume",
+      "label": "Nvidia · 5 min",
+      "description": "The columns show NASDAQ:NVDA volume. Real VWAP uses that volume to weight the price of the NVDA.EX CFD."
+    },
+    {
+      "file": "real-volume-index",
+      "label": "USTEC · 5 min",
+      "description": "The columns combine MNQ, NQ and QQQ volumes as an activity proxy. Real VWAP uses this proxy to weight the USTEC CFD price."
+    }
+  ]
 }
 ---
 

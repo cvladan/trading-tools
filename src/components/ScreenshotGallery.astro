@@ -1,0 +1,95 @@
+---
+import { screenshotUrl, type Tool } from '../media';
+interface Props { tool: Tool }
+const { tool } = Astro.props;
+const { name, group, screenshots } = tool.data;
+---
+<div class="gallery">
+  <div class="controls">
+    {screenshots.length > 1 ?
+      <div role="radiogroup" aria-label="Example">
+        {screenshots.map((example, index) => (
+          <label>
+            <input type="radio" id={example.file} name="example" value={example.file} checked={index === 0} />
+            {example.label}
+          </label>
+        ))}
+      </div> : <strong>{screenshots[0].label}</strong>}
+    <div role="radiogroup" aria-label="Screenshot annotations">
+      <label><input type="radio" name="view" value="annotated" checked />Annotated</label>
+      <label><input type="radio" name="view" value="original" />Original</label>
+    </div>
+  </div>
+  {screenshots.map((example, index) => (
+    <figure data-example={example.file}>
+      {[true, false].map(annotated => (
+        <a class:list={['capture', { annotated }]} href={screenshotUrl(tool, index, annotated)} target="_blank" rel="noopener">
+          <img width="2560" height="1440" src={screenshotUrl(tool, index, annotated)}
+            alt={`${name}. ${example.label}. ${annotated ? 'Annotated screenshot' : 'Original screenshot'}.`}
+            loading={annotated && index === 0 ? 'eager' : 'lazy'} />
+          <span>Full size <span aria-hidden="true">↗</span></span>
+        </a>
+      ))}
+      <figcaption>
+        <p>{example.description}</p>
+        <small>
+          {group === 'statistics' ? 'Fictional transactions · Demo portfolio' :
+           group === 'broker' ? 'Simulated chart and position · No order placed' :
+           tool.id === 'tab-titles' ? 'Chrome tab search · TradingView tabs' :
+           <>Historical example · Chart by <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a></>}
+        </small>
+      </figcaption>
+    </figure>
+  ))}
+</div>
+
+<script>
+  const gallery = document.querySelector('.gallery');
+  if (gallery) {
+    const showSelection = () => {
+      const selected = gallery.querySelector<HTMLInputElement>('input[name=example]:checked');
+      for (const figure of gallery.querySelectorAll<HTMLElement>('[data-example]')) {
+        figure.hidden = !!selected && selected.value !== figure.dataset.example;
+      }
+    };
+    const target = document.getElementById(location.hash.slice(1));
+    if (target instanceof HTMLInputElement && target.name === 'example') target.checked = true;
+    gallery.addEventListener('change', showSelection);
+    showSelection();
+  }
+</script>
+
+<style>
+  .gallery { margin-bottom:16px }
+  .controls { display:flex; align-items:center; flex-wrap:wrap; gap:12px; justify-content:space-between; margin-bottom:14px }
+  .controls strong { font-size:18px; letter-spacing:-.02em }
+  [role=radiogroup] { display:flex; padding:3px; border:1px solid var(--border); background:var(--surface); border-radius:10px }
+  label { position:relative; text-align:center; padding:8px 15px; font-size:14px; font-weight:600; line-height:1.5;
+    color:var(--muted); cursor:pointer; border-radius:7px }
+  input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer }
+  label:hover { color:var(--text) }
+  label:has(:checked) { background:var(--surface-3); color:var(--text) }
+  [role=radiogroup]:last-child label:has(:checked) { background:var(--accent-fill); color:var(--on-accent) }
+  label:has(:focus-visible) { outline:2px solid var(--accent); outline-offset:4px }
+  figure { position:relative; margin:0 }
+  .gallery:has([value=original]:checked) .annotated,
+  .gallery:has([value=annotated]:checked) .capture:not(.annotated) { display:none }
+  .capture, img { display:block; border-radius:12px }
+  img { width:100%; height:auto; border:1px solid var(--border) }
+  .capture { cursor:zoom-in }
+  .capture > span { position:absolute; right:0; bottom:0; font-size:14px; font-weight:600; color:var(--text) }
+  .capture > span span { color:var(--accent) }
+  .capture:hover > span, small a { text-decoration:underline; text-underline-offset:3px }
+  figcaption { padding-top:15px; font-size:15px; color:var(--muted) }
+  p { margin:0 0 8px; max-width:78ch }
+  small { display:block; padding-right:82px; font-size:13px }
+  @media (max-width:580px) {
+    .controls { gap:8px }
+    .controls strong { font-size:16px }
+    label { padding:9px 5px; font-size:13px }
+    [role=radiogroup] { flex:1 0 100%; max-width:100% }
+    label { flex:1 1 auto; white-space:nowrap }
+    .capture, img { border-radius:7px }
+    figcaption { font-size:14px }
+  }
+</style>

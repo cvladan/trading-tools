@@ -9,8 +9,6 @@
   "markets": [
     "Browser"
   ],
-  "visual": "links",
-  "capture": "Show a recognised ticker on a canvas with its hover outline, then the chart opened by a normal or modified click.",
   "source": "SVKO TradingView Links.user.js",
   "licence": "SVKO 1.0",
   "install": [
@@ -22,7 +20,19 @@
     "tradingview-ai",
     "tab-titles"
   ],
-  "diagram": "From a canvas ticker to its chart"
+  "illustration": "A pointer clicks NASDAQ:AAPL and a paper price chart unfolds.",
+  "screenshots": [
+    {
+      "file": "tradingview-links",
+      "label": "Hover",
+      "description": "Hover over NASDAQ:NVDA in this sample list drawn on the chart canvas. The blue outline shows which ticker you can open."
+    },
+    {
+      "file": "tradingview-links-result",
+      "label": "After the click",
+      "description": "Clicking the outlined ticker opened Nvidia’s daily chart in the same TradingView tab."
+    }
+  ]
 }
 ---
 

@@ -9,9 +9,6 @@
   "markets": [
     "Browser"
   ],
-  "visual": "squawkbox",
-  "diagram": "From a quoted price change to a short sound",
-  "capture": "Explain a selected chart, the minimum price movement and rising or falling sound without playing audio.",
   "source": "SVKO TradingView Squawkbox.user.js",
   "licence": "SVKO 1.0",
   "install": [
@@ -24,6 +21,14 @@
   "related": [
     "alert-speech",
     "custom-sounds"
+  ],
+  "illustration": "Price candles turn into two notes at different pitches beside a small radio.",
+  "screenshots": [
+    {
+      "file": "squawkbox",
+      "label": "Apple · 5 ticks",
+      "description": "Squawkbox is listening to Apple. With a price step of one cent and a threshold of five ticks, a five cent move triggers a sound."
+    }
   ]
 }
 ---

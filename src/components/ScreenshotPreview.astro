@@ -1,0 +1,13 @@
+---
+import { screenshotUrl, type Tool } from '../media';
+interface Props { tool: Tool; index?: number }
+const { tool, index = 0 } = Astro.props;
+const example = tool.data.screenshots[index];
+const fragment = index ? example.file : 'example';
+---
+<a href={`/tools/${tool.id}/#${fragment}`} aria-label={`See ${tool.data.name} in use. ${example.label}`}>
+  <img width="2560" height="1440" src={screenshotUrl(tool, index)} alt={example.description} loading="lazy" decoding="async" />
+</a>
+<style>
+  a, img { display:block; width:100%; height:auto; border-radius:8px }
+</style>

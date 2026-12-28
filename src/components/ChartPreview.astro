@@ -1,9 +1,0 @@
----
-import { chartUrl, type Chart } from '../charts';
-interface Props { chart: Chart }
-const { chart } = Astro.props;
----
-<img width="2560" height="1440" src={chartUrl(chart)} alt={chart.description} loading="lazy" decoding="async" />
-<style>
-  img { display:block; width:100%; height:auto; border-radius:7px }
-</style>

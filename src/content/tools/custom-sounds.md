@@ -9,9 +9,6 @@
   "markets": [
     "Browser"
   ],
-  "visual": "custom-sounds",
-  "diagram": "From an alert tag to your local recording",
-  "capture": "Show an example sound tag and local recording lookup without private alert messages.",
   "source": "SVKO TradingView Alerts Custom Sounds.user.js",
   "licence": "SVKO 1.0",
   "install": [
@@ -24,6 +21,14 @@
   "related": [
     "alert-speech",
     "tab-titles"
+  ],
+  "illustration": "A bell on a record sleeve marks one sound in a personal collection.",
+  "screenshots": [
+    {
+      "file": "custom-sounds",
+      "label": "Sound library",
+      "description": "Add a recording and give it a short name. To use the bell in this library, include [sound:soft-bell] in the alert message."
+    }
   ]
 }
 ---

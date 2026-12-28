@@ -10,8 +10,6 @@
     "Stocks",
     "CFDs"
   ],
-  "visual": "info",
-  "capture": "Show a stock CFD chart beside the Info table: native symbol, earnings, ATR and selected company metrics. Hide private account details.",
   "source": "SVKO_Info.pine",
   "licence": "SVKO 1.0",
   "publication": "https://www.tradingview.com/script/XP6l9CnM-SVKO-Info/",
@@ -24,7 +22,14 @@
     "symbol-mapper",
     "real-volume"
   ],
-  "diagram": "Native stock data, directly or through a CFD mapping"
+  "illustration": "A magnifying glass reveals a company building among price candles.",
+  "screenshots": [
+    {
+      "file": "info",
+      "label": "Apple · 1D",
+      "description": "SVKO Info pairs the Trade Nation AAPL CFD with NASDAQ:AAPL. The table shows Apple’s next earnings date and the number of days left."
+    }
+  ]
 }
 ---
 

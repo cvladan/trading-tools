@@ -10,9 +10,6 @@
     "Stocks",
     "Shared setup"
   ],
-  "visual": "mapper",
-  "diagram": "Example symbol mapping",
-  "capture": "No screenshot required. Keep the permanent diagram showing the CFD ticker, mapped exchange symbol and both receiver inputs.",
   "source": "SVKO_CFD_Symbol_Mapper.pine",
   "licence": "SVKO 1.0",
   "publication": "https://www.tradingview.com/script/XCvJ5tx9-SVKO-CFD-Symbol-Mapper/",
@@ -26,6 +23,14 @@
     "info",
     "real-volume",
     "cfd-levels"
+  ],
+  "illustration": "Two tags tied together pair NVDA.EX with NASDAQ:NVDA.",
+  "screenshots": [
+    {
+      "file": "symbol-mapper",
+      "label": "Nvidia · 15 min",
+      "description": "Map appears in the legend. It passes the Nasdaq ticker NVDA to connected indicators without drawing any lines on the NVDA.EX chart."
+    }
   ]
 }
 ---

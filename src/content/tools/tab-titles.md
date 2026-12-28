@@ -9,8 +9,6 @@
   "markets": [
     "Browser"
   ],
-  "visual": "tabs",
-  "capture": "Show browser tabs before and after a global template, and one tab with an override. Keep the tab labels legible.",
   "source": "SVKO TradingView Tab Titles.user.js",
   "licence": "SVKO 1.0",
   "install": [
@@ -22,7 +20,19 @@
     "tradingview-ai",
     "tradingview-links"
   ],
-  "diagram": "Global titles and a single tab override"
+  "illustration": "A pencil labels two folder tabs NVDA and AAPL.",
+  "screenshots": [
+    {
+      "file": "tab-titles",
+      "label": "Custom titles",
+      "description": "In Chrome’s tab search, four titles start with Daily. A separate title makes Nvidia’s earnings chart easy to spot."
+    },
+    {
+      "file": "tab-titles-before",
+      "label": "Before",
+      "description": "TradingView’s original titles show the ticker, price, direction and daily change. Compare the same five tabs with the custom titles."
+    }
+  ]
 }
 ---
 

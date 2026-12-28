@@ -9,8 +9,6 @@
   "markets": [
     "Browser"
   ],
-  "visual": "ai",
-  "capture": "Show the current chart symbol, the saved question dialog and selected services. Then show the prepared question opening in a service.",
   "source": "SVKO TradingView AI.user.js",
   "licence": "SVKO 1.0",
   "install": [
@@ -22,7 +20,14 @@
     "tradingview-links",
     "tab-titles"
   ],
-  "diagram": "From a saved question to selected AI services"
+  "illustration": "A pencil and a question about AAPL sit beside a small chart.",
+  "screenshots": [
+    {
+      "file": "tradingview-ai",
+      "label": "Saved questions",
+      "description": "Right click the chart symbol to open your questions. Here, Run would replace TICKER with AAPL and open the question in ChatGPT and Perplexity."
+    }
+  ]
 }
 ---
 

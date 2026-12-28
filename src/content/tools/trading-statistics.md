@@ -10,8 +10,6 @@
     "Imports: Trade Nation",
     "USD accounts"
   ],
-  "visual": "statistics",
-  "capture": "With example or anonymised data, show the overview, calendar and coverage status. Remove account IDs, broker references and private transactions.",
   "source": "SVKO Trading Statistics.user.js",
   "licence": "SVKO 1.0",
   "install": [
@@ -23,7 +21,24 @@
   "related": [
     "trade-nation-hotkeys"
   ],
-  "diagram": "Collect, archive and review broker records"
+  "illustration": "A pencil circles a day on a calendar of gains and losses.",
+  "screenshots": [
+    {
+      "file": "trading-statistics",
+      "label": "Overview",
+      "description": "The demo portfolio has $142 in closed position gains and $10 in charges. That leaves a total return of $132 for November."
+    },
+    {
+      "file": "trading-statistics-calendar",
+      "label": "Calendar",
+      "description": "Each coloured day shows the result and trade count. On 4 November the two closed trades lost $76 in total."
+    },
+    {
+      "file": "trading-statistics-data",
+      "label": "Data",
+      "description": "The archive shows the last import time and the number of stored records. This example still needs a comparison with a broker export."
+    }
+  ]
 }
 ---
 

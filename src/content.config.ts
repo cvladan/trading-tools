@@ -7,7 +7,13 @@ const tools = defineCollection({
     title: z.string(), name: z.string(), group: z.enum(['indicator', 'tradingview', 'broker', 'statistics']),
     downloadAvailable: z.boolean().default(true),
     summary: z.string(), label: z.string(), order: z.number(), markets: z.array(z.string()),
-    visual: z.string(), diagram: z.string().optional(), capture: z.string(), source: z.string(), licence: z.string(),
+    source: z.string(), licence: z.string(),
+    illustration: z.string().min(1),
+    screenshots: z.array(z.object({
+      file: z.string().regex(/^[a-z0-9-]+$/),
+      label: z.string().min(1),
+      description: z.string().min(1),
+    })).min(1),
     publication: z.string().optional(), install: z.array(z.string()), related: z.array(z.string()),
   }),
 });
