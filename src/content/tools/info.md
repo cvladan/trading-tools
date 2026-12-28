@@ -3,7 +3,7 @@
   "title": "Company data on stock and CFD charts.",
   "name": "SVKO Info",
   "group": "indicator",
-  "summary": "Use Info directly on native stock tickers, or connect Symbol Mapper to bring the original stock’s company data, earnings and valuation onto the broker CFD ticker you trade.",
+  "summary": "See earnings, ex-dividend dates and valuation on a stock chart. Connect Symbol Mapper to display the same company data on a broker CFD chart.",
   "label": "Native stocks and CFDs",
   "order": 2,
   "markets": [
@@ -45,7 +45,7 @@ On a native stock chart, Info uses that chart's own listing without requiring Ma
 
 [Symbol Mapper](/tools/symbol-mapper/) supplies the connection when there is no matching pair in Info's own **Mappings** setting. A local pair is also sufficient on its own. This lets you share mappings across compatible indicators or configure Info independently.
 
-The table follows this order: company, chart and counterpart symbols, performance, extended hours, history high, daily ATR, earnings, analyst target, then P/E, forward P/E and PEG. Optional rows appear only when enabled; earnings also needs a qualifying date. All numerical examples below are illustrative, not current market quotes.
+The table follows this order: company, chart and counterpart symbols, performance, extended hours, history high, daily ATR, earnings and dividends, analyst target, then P/E, forward P/E and PEG. Earnings and dividends each have their own date window. All numerical examples below are illustrative, not current market quotes.
 
 ## Symbols and company identity
 
@@ -218,7 +218,7 @@ Only the marker's label changes colour automatically. The comparison is `(native
 
 These are raw price comparisons. Extended Hours and the marker do not convert currencies or adjust a broker's different price scale. Check that the mapped instruments are comparable before interpreting the difference.
 
-## Daily range and earnings
+## Daily range, earnings and dividends
 
 ### Daily ATR
 
@@ -240,7 +240,7 @@ The row applies this priority:
 
 1. Show the upcoming report if it is within **Show earnings within (days)**, which defaults to 20.
 2. Otherwise show the most recent reported earnings date if it is within **Show past earnings within (days)**, which defaults to 15.
-3. If neither qualifies, omit the Earnings row.
+3. If neither qualifies, hide the earnings details. A qualifying dividend can still appear.
 
 The upcoming countdown rounds the remaining time up to whole days. Recent reports use full elapsed days since the recorded report bar. Dates and the special same day labels use the source exchange's timezone, which may differ from your local timezone.
 
@@ -270,6 +270,16 @@ The default **Earnings format** is `EEE, dd MMM, in X`. The default **Past earni
 | `X` | Complete duration, such as `1 day` or `5 days` |
 
 `MM` means month; `mm` means minute. The special `later today` and `was today` labels replace your custom format for those cases.
+
+### Ex-dividend date
+
+In **Earnings and Dividends**, choose **Show ex-dividend date within (days)**. The default is 20 calendar days. Set it to zero to switch off the dividend lookup. If both events fall inside their windows, **Ex-dividend** appears beside **Earnings**. Either can appear on its own.
+
+The countdown uses the listing’s local exchange date. A date within ten days appears in bold red. The label reads `today` throughout the ex-dividend day if the feed still supplies it. Payment can arrive later.
+
+The percentage covers a single announced dividend divided by the latest available price of the listed share. For example, $0.42 per share at $133.40 gives 0.31%. Hover over the label or value to see the estimated gross amounts for holdings of $1,000, $3,000 and $5,000. This example gives $3.15, $9.45 and $15.74 using the unrounded percentage.
+
+The estimates assume fractional shares and exclude taxes, fees, currency moves and broker adjustments. If the date is available but the amount or price is missing, the percentage shows `N/A`.
 
 ## Analyst target and valuation
 
@@ -338,7 +348,7 @@ The table is anchored in the **bottom right** of the chart pane. There is no tab
 | Table frame width | 0, so no outer frame; a nonzero width adds a white frame |
 | Table background colour | Transparent black; adjustable colour and transparency |
 
-There are no inner cell borders. Most text is white. Earnings, PEG and the mapped price label have the conditional colours described above; Performance, Extended Hours, ATR and Analyst Avg do not automatically turn green or red.
+There are no inner cell borders. Most text is white. Earnings, dividends, PEG and the mapped price label have the conditional colours described above; Performance, Extended Hours, ATR and Analyst Avg do not automatically turn green or red.
 
 Optional features request their data only when enabled. Shared data remains available if another enabled feature needs it. Company name, Performance, earnings and the mapped marker use their zero or blank settings to disable their respective paths; the other metric rows have individual switches.
 
@@ -350,6 +360,7 @@ Optional features request their data only when enabled. Shared data remains avai
 | --- | --- |
 | No Info table on a broker chart | Exact broker ticker, broker prefix, local mapping, and both Mapper source inputs |
 | Company name shortened | Increase Company Name's character limit |
+| Missing ex-dividend date | Check the dividend window and whether the listing has a future date on the feed |
 | No Earnings row | Upcoming and recent windows, qualifying dates and the listing's earnings coverage |
 | A Performance item disappears | Its start date may be outside History window |
 | `INVALID` or `LIMIT` in Performance | Placeholder spelling, valid dates and the 12 unique value limit |

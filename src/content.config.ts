@@ -11,6 +11,7 @@ const tools = defineCollection({
     illustration: z.string().min(1),
     screenshots: z.array(z.object({
       file: z.string().regex(/^[a-z0-9-]+$/),
+      section: z.string().min(1).optional(),
       label: z.string().min(1),
       description: z.string().min(1),
     })).min(1),

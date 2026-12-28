@@ -17,7 +17,8 @@ const int PERFORMANCE_STATE_VALID = 1
 const int PERFORMANCE_STATE_INVALID = 0
 const int PERFORMANCE_STATE_LIMIT = -1
 const float PERFORMANCE_OUT_OF_WINDOW = -1e30
-const string EARNINGS_WINDOW_TOOLTIP = "Show the Earnings row only when the next report is this many calendar days away or closer. Use 0 to disable the earnings request and table row completely. The countdown uses the calculation symbol's earnings data; on CFD charts this is the mapped native TradingView symbol."
+const string EARNINGS_WINDOW_TOOLTIP = "Show the next earnings report within this many days. Set to 0 to hide upcoming reports. Past earnings and dividends have separate settings. On CFD charts, all three use the mapped native listing."
+const string DIVIDEND_WINDOW_TOOLTIP = "Show the next ex-dividend date within this many calendar days. The percentage covers one dividend at the latest share price. Hover over Ex-dividend for gross estimates on $1,000, $3,000 and $5,000. Set to 0 to disable dividends without changing earnings."
 const string EARNINGS_FORMAT_TOOLTIP = "Format the Earnings row with date tokens and literal text. Supported tokens: EEEE, EEE, yyyy, yy, MMMM, MMM, MM, dd, HH, hh, mm, ss, a, and X. Use a as a standalone token for AM or PM. X inserts the complete countdown, for example 5 days or 1 day. MM means month; mm means minute. All other text is displayed literally. Default: EEE, dd MMM, in X."
 const string PAST_EARNINGS_WINDOW_TOOLTIP = "Show the Earnings row when the most recent reported earnings release was this many full days ago or less, unless the next report is within its own display window. Use 0 to disable the past earnings request and display completely. The event uses the calculation symbol's reported earnings data; on CFD charts this is the mapped native TradingView symbol."
 const string PAST_EARNINGS_FORMAT_TOOLTIP = "Format a past Earnings row with date tokens and literal text. Supported tokens: EEEE, EEE, yyyy, yy, MMMM, MMM, MM, dd, HH, hh, mm, ss, a, and X. Use a as a standalone token for AM or PM. X inserts the complete elapsed time, for example 5 days or 1 day. MM means month; mm means minute. All other text is displayed literally. Default: was X ago at dd MMM."
@@ -32,7 +33,7 @@ groupMapperSources = "Fallback: SVKO CFD Symbol Mapper"
 groupCompanyName = "Company Name"
 groupMappedPriceMarker = "Mapped Price Marker"
 groupMarketData = "Market Data"
-groupEarnings = "Earnings"
+groupEarnings = "Earnings and Dividends"
 groupTableStyling = "Table Styling"
 groupPerformance = "Performance"
 groupHistoryWindow = "IMPORTANT: PERFORMANCE HISTORY"
@@ -68,6 +69,7 @@ tableFrameWidth = input.int(0, "Table frame width", minval = 0, group = groupTab
 tableBackgroundColour = input.color(color.new(color.black, 100), "Table background colour", group = groupTableStyling, display = display.data_window)
 performanceFormat = input.string(DEFAULT_PERFORMANCE_FORMAT, "Performance format", tooltip = PERFORMANCE_FORMAT_TOOLTIP, group = groupPerformance, display = display.data_window)
 brokerExchangePrefixesInput = input.string("IG, TRADENATION, TRADENATIONSB", "Broker exchange prefixes", tooltip = "Comma-separated exchange prefixes that SVKO Info should treat as broker charts. Enter prefixes without colons. Spaces and letter case are ignored.", group = groupSymbolClassification, display = display.data_window)
+showDividendWithinDays = input.int(20, "Show ex-dividend date within (days)", minval = 0, tooltip = DIVIDEND_WINDOW_TOOLTIP, group = groupEarnings, display = display.data_window)
 
 tableFontFamily = tableFontFamilyInput == "Monospace" ? font.family_monospace : font.family_default
 mappedPriceLineStyle = mappedPriceLineStyleInput == "Solid" ? line.style_solid : mappedPriceLineStyleInput == "Dashed" ? line.style_dashed : line.style_dotted
@@ -272,6 +274,21 @@ formatAnalystTarget(float target, float currentPrice) =>
 
 formatDays(int value) =>
     na(value) ? "N/A" : str.tostring(value) + (value == 1 ? " day" : " days")
+
+calendarDate(int eventTime, string timezone) =>
+    timestamp("UTC", year(eventTime, timezone), month(eventTime, timezone), dayofmonth(eventTime, timezone), 0, 0)
+
+dividendPercent(float amount, float price, string quoteCurrency) =>
+    // TradingView reports cash in major currency units even when prices use minor units.
+    float units = quoteCurrency == "GBX" or quoteCurrency == "ZAC" or quoteCurrency == "ILA" ? 100.0 : 1.0
+    amount >= 0 and price > 0 and not na(quoteCurrency) ? 100.0 * amount * units / price : na
+
+formatDividendPercent(float percent) =>
+    na(percent) ? "N/A" : percent > 0 and percent < 0.01 ? "<0.01%" : str.tostring(percent, "0.00") + "%"
+
+formatDividendEstimate(float percent, int holding) =>
+    float dollars = holding * percent / 100.0
+    na(dollars) ? "N/A" : dollars > 0 and dollars < 0.01 ? "<$0.01" : "≈ $" + str.tostring(dollars, "0.00")
 
 isSameCalendarDay(int firstTime, int secondTime, string timezone) =>
     not na(firstTime) and not na(secondTime) and year(firstTime, timezone) == year(secondTime, timezone) and month(firstTime, timezone) == month(secondTime, timezone) and dayofmonth(firstTime, timezone) == dayofmonth(secondTime, timezone)
@@ -583,15 +600,35 @@ int earningsTime = na
 int daysSinceEarnings = na
 int pastEarningsTime = na
 string earningsTimezone = "UTC"
+int exDate = na
+int daysToExDate = na
+float dividendAmount = na
 float forwardPeRatio = na
 float peRatio = na
 float pegRatio = na
 string valuationTooltip = ""
 string allTimeHighText = "N/A"
 
-if showPeRatios and hasCalculationSymbol and (barstate.islastconfirmedhistory or barstate.islast)
+bool updateNativeData = hasCalculationSymbol and (barstate.islastconfirmedhistory or barstate.islast)
+if showDividendWithinDays > 0 and updateNativeData
+    [nextExDate, nextDividend, exchangeTimezone] = request.security(calculationSymbol, "D", [dividends.future_ex_date, dividends.future_amount, syminfo.timezone], ignore_invalid_symbol = true, calc_bars_count = 2)
+    if not na(nextExDate) and not na(exchangeTimezone)
+        // Preserve the announced calendar date and count whole exchange days across clock changes.
+        exDate := calendarDate(nextExDate, "UTC")
+        daysToExDate := int((exDate - calendarDate(timenow, exchangeTimezone)) / 86400000)
+        dividendAmount := nextDividend
+
+bool showDividendRow = showDividendWithinDays > 0 and daysToExDate >= 0 and daysToExDate <= showDividendWithinDays
+bool needsDividendPrice = dividendAmount >= 0 and (showDividendRow or barstate.islastconfirmedhistory and daysToExDate > 0)
+float valuationPrice = na
+string valuationCurrency = na
+if updateNativeData and (showPeRatios or needsDividendPrice)
     string valuationTicker = ticker.modify(calculationSymbol, session = session.extended)
-    [valuationPrice, valuationCurrency] = request.security(valuationTicker, "12M", latestValuationPrice(), gaps = barmerge.gaps_off, lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true, calc_bars_count = 1)
+    [nativePrice, nativeCurrency] = request.security(valuationTicker, "12M", latestValuationPrice(), gaps = barmerge.gaps_off, lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true, calc_bars_count = 1)
+    valuationPrice := nativePrice
+    valuationCurrency := nativeCurrency
+
+if showPeRatios and updateNativeData
     [epsTtm, epsForward, previousYearEps] = valuationData(calculationSymbol, valuationCurrency)
     peRatio := epsTtm > 0 and valuationPrice > 0 ? valuationPrice / epsTtm : na
     forwardPeRatio := epsForward > 0 and valuationPrice > 0 ? valuationPrice / epsForward : na
@@ -738,17 +775,21 @@ var line mappedPriceLine = na
 var box mappedPriceTextBox = na
 var table infoTable = na
 var int tablePeRow = na
+var int tableSplitEventRow = na
 
 if barstate.islast and hasCalculationSymbol
-    int peRow = 1 + (companyNameMaxCharacters > 0 ? 1 : 0) + (hasMappedSymbol ? 1 : 0) + (showRenderedPerformanceRow ? 1 : 0) + (showExtendedHours ? 1 : 0) + (showAllTimeHigh ? 1 : 0) + (showAtrPercent ? 1 : 0) + (showEarningsRow ? 1 : 0) + (showAnalystAverageTarget ? 1 : 0)
-    if na(infoTable) or tablePeRow != peRow
+    int eventRow = 1 + (companyNameMaxCharacters > 0 ? 1 : 0) + (hasMappedSymbol ? 1 : 0) + (showRenderedPerformanceRow ? 1 : 0) + (showExtendedHours ? 1 : 0) + (showAllTimeHigh ? 1 : 0) + (showAtrPercent ? 1 : 0)
+    int splitEventRow = showEarningsRow and showDividendRow ? eventRow : -1
+    int peRow = eventRow + (showEarningsRow or showDividendRow ? 1 : 0) + (showAnalystAverageTarget ? 1 : 0)
+    if na(infoTable) or tablePeRow != peRow or tableSplitEventRow != splitEventRow
         if not na(infoTable)
             table.delete(infoTable)
         infoTable := table.new(position.bottom_right, 4, 10, bgcolor = na, frame_color = color.white, frame_width = tableFrameWidth, border_width = 0)
         for mergeRow = 0 to 9
-            if not showPeRatios or mergeRow != peRow
+            if mergeRow != splitEventRow and (not showPeRatios or mergeRow != peRow)
                 table.merge_cells(infoTable, 1, mergeRow, 3, mergeRow)
         tablePeRow := peRow
+        tableSplitEventRow := splitEventRow
     bool showMappedPriceLine = isBrokerChart and mappedPriceLineLength > 0 and mappedPriceMarketStateAllowsDisplay and not na(mappedCurrentPrice)
     if showMappedPriceLine
         int mappedPriceLineStart = bar_index + mappedPriceDistanceFromCandle
@@ -810,9 +851,20 @@ if barstate.islast and hasCalculationSymbol
         table.cell(infoTable, 0, row, "Daily ATR", height = tableRowHeightPercent, bgcolor = liveTableBackgroundColour, text_color = color.white, text_halign = text.align_left, text_size = tableFontSize, text_font_family = tableFontFamily)
         table.cell(infoTable, 1, row, formatPercent(dailyAtrPercent), height = tableRowHeightPercent, bgcolor = liveTableBackgroundColour, text_color = color.white, text_halign = text.align_left, text_size = tableFontSize, text_font_family = tableFontFamily)
         row += 1
-    if hasCalculationSymbol and showEarningsRow
+    if showEarningsRow
         table.cell(infoTable, 0, row, "Earnings", height = tableRowHeightPercent, bgcolor = liveTableBackgroundColour, text_color = earningsTextColour, text_halign = text.align_left, text_size = tableFontSize, text_font_family = tableFontFamily, text_formatting = highlightEarningsRow or showPastEarningsToday ? text.format_bold : text.format_none)
         table.cell(infoTable, 1, row, earningsText, height = tableRowHeightPercent, bgcolor = liveTableBackgroundColour, text_color = earningsTextColour, text_halign = text.align_left, text_size = tableFontSize, text_font_family = tableFontFamily, text_formatting = highlightEarningsRow or showPastEarningsToday ? text.format_bold : text.format_none)
+    if showDividendRow
+        int col = showEarningsRow ? 2 : 0
+        float percent = dividendPercent(dividendAmount, valuationPrice, valuationCurrency)
+        string countdown = daysToExDate == 0 ? "today" : "in " + formatDays(daysToExDate)
+        string dividendText = str.format_time(exDate, "EEE, dd MMM", "UTC") + ", " + countdown + " · " + formatDividendPercent(percent)
+        string dividendTooltip = calculationSymbol + " · " + str.format_time(exDate, "dd MMM yyyy", "UTC") + "\nEstimated gross dividend for this payment (USD)\n$1,000   " + formatDividendEstimate(percent, 1000) + "\n$3,000   " + formatDividendEstimate(percent, 3000) + "\n$5,000   " + formatDividendEstimate(percent, 5000) + "\nBased on the latest share price, before tax and fees."
+        bool highlight = daysToExDate <= 10
+        color dividendColour = highlight ? color.red : color.white
+        table.cell(infoTable, col, row, "Ex-dividend", height = tableRowHeightPercent, bgcolor = liveTableBackgroundColour, text_color = dividendColour, text_halign = text.align_left, text_size = tableFontSize, text_font_family = tableFontFamily, text_formatting = highlight ? text.format_bold : text.format_none, tooltip = dividendTooltip)
+        table.cell(infoTable, col + 1, row, dividendText, height = tableRowHeightPercent, bgcolor = liveTableBackgroundColour, text_color = dividendColour, text_halign = text.align_left, text_size = tableFontSize, text_font_family = tableFontFamily, text_formatting = highlight ? text.format_bold : text.format_none, tooltip = dividendTooltip)
+    if showEarningsRow or showDividendRow
         row += 1
     if hasCalculationSymbol and showAnalystAverageTarget
         table.cell(infoTable, 0, row, "Analyst Avg", height = tableRowHeightPercent, bgcolor = liveTableBackgroundColour, text_color = color.white, text_halign = text.align_left, text_size = tableFontSize, text_font_family = tableFontFamily)

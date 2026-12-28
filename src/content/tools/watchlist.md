@@ -13,7 +13,7 @@
   "licence": "SVKO 1.0",
   "install": [
     "Install the complete userscript in Tampermonkey.",
-    "Reload a TradingView chart with a watchlist visible.",
+    "Open the watchlist on a TradingView chart, symbol page or market page. Reload the page after installation.",
     "Hover an extended session badge, or an ordinary instrument row, to see its price."
   ],
   "related": [
@@ -47,13 +47,13 @@ I want extended session context without adding another permanent price column. T
 
 ## How it solves the problem
 
-Available premarket or postmarket percentages appear beside the symbol. Hover the badge to replace its percentage with a white calculated price. Move away and the percentage returns.
+Open the watchlist on a TradingView chart, symbol page or market page. Premarket and postmarket badges appear beside the symbol wherever the native watchlist is available. Gains are green, losses red and a flat price amber. Hover the badge to replace its percentage with a white calculated price. Move away and the percentage returns.
 
 For instruments without extended session data, nothing extra is shown at rest. Hover the row to show its native **Last** price beside the symbol. Existing watchlist columns remain unchanged.
 
 ### Where the price comes from
 
-Both values come from the same watchlist row. Where available, the script combines regular Last with the absolute extended session change. Otherwise it uses the displayed extended percentage:
+Both values come from the same watchlist row, even when you have hidden the corresponding columns. The ordinary daily change is excluded. Where available, the script combines regular Last with the absolute extended session change. Otherwise it uses the displayed extended percentage:
 
 ```text
 extended price = Last × (1 + extended percentage / 100)

@@ -77,4 +77,4 @@ Disabling or removing the userscript leaves native **Play sound** disabled on al
 
 ### Using it with Alert Speech
 
-[Alert Speech](/tools/alert-speech/) runs independently and may speak the literal `[sound:soft-bell]` marker as part of the message. Speech and custom audio can overlap. Custom Sounds does not remove tags from displayed toasts or change the Speech script.
+[Alert Speech](/tools/alert-speech/) requires its own `[say]` or language tag. An alert containing only `[sound:soft-bell]` triggers the custom sound alone. If you include both tags, Speech removes both before reading the message. The two recordings can overlap.

@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         SVKO TradingView Watchlist
 // @namespace    cvladan.com
-// @version      0.2.0
+// @version      0.2.1
 // @description  Show extended session percentages and white hover prices for every watchlist instrument.
-// @match        https://www.tradingview.com/chart/*
+// @match        https://www.tradingview.com/*
 // @icon         https://static.tradingview.com/static/images/favicon.ico
 // @noframes
 // @run-at       document-idle
@@ -21,7 +21,7 @@
   'use strict';
 
   if (location.protocol !== 'https:' || location.hostname !== 'www.tradingview.com' ||
-      !location.pathname.startsWith('/chart/') || window.top !== window.self) return;
+      window.top !== window.self) return;
 
   const BADGE_CLASS = 'svko-tv-watchlist-badge';
   const WIDGET = '[data-test-id-widget-type="watchlist"]';

@@ -17,6 +17,7 @@
     "Add Levels to the intended NQ or ES CFD chart.",
     "Check the During main session and Outside main session source mappings.",
     "Keep a DEFAULT row in Level definitions and add exact chart overrides if needed.",
+    "Use Position to set the distance and line lengths for your usual chart intervals.",
     "Use the optional Mapper only when the active local source mapping has no match."
   ],
   "related": [
@@ -60,7 +61,21 @@ Use explicit values, ascending or descending ranges, or ATR endpoints. ATR is th
 
 Stocks are a secondary configurable use: provide an appropriate mapping or Mapper counterpart. Native charts use their own ticker. The primary examples here remain NQ and ES.
 
-### A snapshot, not a historical signal
+### Position the lines
+
+Under **Position**, set the gap and both line lengths independently. The values are measured in one-minute bars. The defaults are shown below.
+
+| Setting | Presets |
+| --- | --- |
+| Distance from candle | `1m = 5, 5m = 300` |
+| Other line length | `1m = 100, 5m = 300` |
+| Zero line length | `1m = 200, 5m = 600` |
+
+On a five-minute chart, a gap of 300 one-minute bars becomes 60 chart bars. The script interpolates between the intervals you enter. Beyond them, it continues the slope between the nearest two points. Use one pair for a fixed number of one-minute bars across all intervals. Use `m` for minutes and `mo` for months.
+
+The longest line starts after the gap. The shorter lines end at the same point. If the gap and length would extend more than 500 bars beyond the last candle, the script shortens the lines to fit.
+
+### When the basis changes
 
 The first valid live basis is cached for the active calculation symbol. Reloading, changing inputs or changing that symbol can create a different basis. Historical bars cannot reproduce the exact moment of the earlier snapshot. The moving price label remains live.
 

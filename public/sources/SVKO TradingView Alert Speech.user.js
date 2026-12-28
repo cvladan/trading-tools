@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SVKO TradingView Alert Speech
 // @namespace    cvladan.com
-// @version      0.2.0
+// @version      0.2.3
 // @description  Speak TradingView alert messages and retain generated recordings locally.
 // @author       cvladan
 // @icon         https://static.tradingview.com/static/images/favicon.ico
@@ -40,13 +40,89 @@
   let lastAlert;
   const PREFIX = 'svko-alert-speech:';
   const MODEL = 'google/gemini-3.8-flash-tts';
+  const DUPLICATE_WINDOW = 3000;
+  let tabId;
+  let panelState;
+  let panelText = '';
+  let panelWrite = Promise.resolve();
 
+  function savePanel() {
+    const saved = { ...panelState };
+    panelWrite = panelWrite.then(() => GM.setValue(PREFIX + 'panel', saved)).catch(() => {
+      console.warn('SVKO Alert Speech: debug panel preferences could not be saved.');
+    });
+  }
+
+  function fitPanel() {
+    if (!panel || panel.hidden) return;
+    const width = Math.max(1, window.innerWidth - 16);
+    const height = Math.max(1, window.innerHeight - 16);
+    panel.style.width = Math.min(width, panelState.width || 360) + 'px';
+    panel.style.height = panelState.height ? Math.min(height, panelState.height) + 'px' : 'auto';
+    panel.style.maxHeight = (panelState.height ? height : Math.min(height, Math.max(100, window.innerHeight * 0.4))) + 'px';
+    const rect = panel.getBoundingClientRect();
+    panel.style.left = panelState.left === null ? 'auto' : Math.max(8, Math.min(panelState.left, window.innerWidth - rect.width - 8)) + 'px';
+    panel.style.top = panelState.top === null ? 'auto' : Math.max(8, Math.min(panelState.top, window.innerHeight - rect.height - 8)) + 'px';
+    panel.style.right = panelState.left === null ? Math.min(16, Math.max(8, window.innerWidth - rect.width - 8)) + 'px' : 'auto';
+    panel.style.bottom = panelState.top === null ? Math.min(16, Math.max(8, window.innerHeight - rect.height - 8)) + 'px' : 'auto';
+  }
+
+  function panelGesture(handle, resize) {
+    let drag;
+    handle.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || event.target.closest('button')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const rect = panel.getBoundingClientRect();
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+      handle.setPointerCapture(event.pointerId);
+    });
+    handle.addEventListener('pointermove', event => {
+      if (!drag || event.pointerId !== drag.id) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (resize) {
+        panelState.width = Math.min(Math.max(1, window.innerWidth - drag.left - 8), Math.max(240, drag.width + event.clientX - drag.x));
+        panelState.height = Math.min(Math.max(1, window.innerHeight - drag.top - 8), Math.max(100, drag.height + event.clientY - drag.y));
+        panelState.left = drag.left;
+        panelState.top = drag.top;
+      } else {
+        panelState.left = Math.max(8, Math.min(window.innerWidth - drag.width - 8, drag.left + event.clientX - drag.x));
+        panelState.top = Math.max(8, Math.min(window.innerHeight - drag.height - 8, drag.top + event.clientY - drag.y));
+      }
+      fitPanel();
+    });
+    const finish = event => {
+      if (!drag || event.pointerId !== drag.id) return;
+      drag = null;
+      if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId);
+      savePanel();
+    };
+    handle.addEventListener('pointerup', finish);
+    handle.addEventListener('pointercancel', finish);
+    handle.addEventListener('lostpointercapture', finish);
+  }
 
   function show(text) {
+    panelText = text;
+    if (!panelState) return;
     if (!panel) {
       panel = document.createElement('div');
       panel.id = 'svko-alert-speech-status';
-      panel.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:10000;max-width:min(360px,calc(100vw - 32px));max-height:40vh;overflow:auto;box-sizing:border-box;padding:12px 16px;border:1px solid #4c9aff;border-radius:6px;background:#131722;color:#fff;font:13px/1.5 sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;';
+      panel.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:10000;display:flex;flex-direction:column;box-sizing:border-box;padding:12px 16px 18px;border:1px solid #4c9aff;border-radius:6px;background:#131722;color:#fff;font:13px/1.5 sans-serif;overflow-wrap:anywhere;';
+      const header = document.createElement('div');
+      header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;cursor:move;touch-action:none;user-select:none;';
+      header.textContent = 'SVKO Alert Speech';
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.textContent = '×';
+      close.setAttribute('aria-label', 'Close debug panel');
+      close.style.cssText = 'flex:none;padding:0 4px;border:0;background:transparent;color:inherit;font:20px/1 sans-serif;cursor:pointer;';
+      close.onclick = () => { panelState.open = false; panel.hidden = true; panel.style.display = 'none'; savePanel(); };
+      header.append(close);
+      panelGesture(header, false);
+      const content = document.createElement('div');
+      content.style.cssText = 'min-height:0;overflow:auto;white-space:pre-wrap;';
       status = document.createElement('div');
       status.setAttribute('role', 'status');
       enableAudio = document.createElement('button');
@@ -67,16 +143,24 @@
           if (active === session) { active.notice = 'Audio could not start. Click Enable audio to retry.'; render(); }
         }
       };
-      panel.append(status, enableAudio);
+      const resize = document.createElement('div');
+      resize.title = 'Resize debug panel';
+      resize.style.cssText = 'position:absolute;right:2px;bottom:2px;width:14px;height:14px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,#4c9aff 50%,#4c9aff 58%,transparent 58%,transparent 72%,#4c9aff 72%,#4c9aff 80%,transparent 80%);';
+      panelGesture(resize, true);
+      content.append(status, enableAudio);
+      panel.append(header, content, resize);
       document.body.append(panel);
     }
-    status.textContent = text;
+    panel.hidden = !panelState.open;
+    panel.style.display = panelState.open ? 'flex' : 'none';
+    status.textContent = text.replace(/^SVKO Alert Speech\n/, '');
     enableAudio.hidden = !session?.audio || !!session.error || session.audio.state === 'running';
+    fitPanel();
   }
 
   function render() {
     if (!session) return;
-    show(`SVKO Alert Speech\nListening · Detected: ${count}\n${lastAlert ? `${lastAlert.message}\n${lastAlert.time}` : 'Waiting for a new alert.'}\n${session.error ? `Speech paused: ${session.error}\nCheck Speech settings or reload the chart to retry.` : session.notice}`);
+    show(`SVKO Alert Speech\nListening · Detected: ${count}\n${session.skipped ? `Duplicates skipped: ${session.skipped}\n` : ''}${lastAlert ? `${lastAlert.message}\n${lastAlert.time}` : 'Waiting for a new alert.'}\n${session.error ? `Speech paused: ${session.error}\nCheck Speech settings or reload the chart to retry.` : session.notice}`);
   }
 
   function language(code) {
@@ -93,7 +177,7 @@
       if (selected && next !== selected) throw new Error('Use one language per alert message.');
       selected = next;
       return ' ';
-    }).replace(/\s+/g, ' ').trim();
+    }).replace(/\[sound:[^\]]*\]/gi, ' ').replace(/\s+/g, ' ').trim();
     if (!text) throw new Error('The alert has no text to speak.');
     return { text, language: selected || language(defaultLanguage) };
   }
@@ -211,6 +295,28 @@
     });
   }
 
+  async function claimAlert(active, spoken, receivedAt) {
+    // Explicit speech previews do not represent incoming alert events.
+    if (receivedAt === undefined) return true;
+    if (!navigator.locks?.request) throw new Error('This browser cannot coordinate speech between tabs.');
+    tabId ??= crypto.randomUUID();
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([spoken.language, spoken.text])));
+    const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    return navigator.locks.request(PREFIX + 'claims:v1', () => {
+      if (active !== session) return false;
+      // localStorage provides a synchronous shared read inside the browser's exclusive lock.
+      const key = PREFIX + 'claims:v1';
+      const saved = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(saved)) throw new Error('The shared speech history is invalid.');
+      const claims = saved.filter(item => item && typeof item.hash === 'string' && typeof item.tab === 'string' && Number.isFinite(item.at));
+      if (claims.some(item => item.hash === hash && item.tab !== tabId && Math.abs(item.at - receivedAt) <= DUPLICATE_WINDOW)) return false;
+      claims.push({ hash, tab: tabId, at: receivedAt });
+      // Bound storage without expiring events that may still be waiting in another tab's queue.
+      localStorage.setItem(key, JSON.stringify(claims.slice(-256)));
+      return true;
+    });
+  }
+
   async function pump(active) {
     if (active !== session || active.busy || active.error || !active.config || !active.queue.length) return;
     if (!active.config.apiKey) {
@@ -231,7 +337,11 @@
     active.busy = true;
     try {
       while (active === session && active.queue.length) {
-        const spoken = phrase(active.queue.shift().message, active.config.language);
+        const event = active.queue.shift();
+        const spoken = phrase(event.message, active.config.language);
+        const claimed = await claimAlert(active, spoken, event.receivedAt);
+        if (active !== session) break;
+        if (!claimed) { active.skipped += 1; render(); continue; }
         const buffer = await recording(active, spoken);
         if (active !== session) break;
         active.notice = `Speaking: ${spoken.text}`; render();
@@ -273,7 +383,7 @@
       <label>OpenRouter API key<span class="key-field"><input name="key" type="password" autocomplete="off" placeholder="Enter your OpenRouter API key"><button type="button" id="toggle-key" aria-label="Show API key" aria-pressed="false">Show</button></span></label>
       <details class="speech-section" open><summary>Speech</summary><label>Model slug<input name="model" required spellcheck="false"></label>
       <label>Default language<input name="language" value="en" required></label>
-      <p>Put [say] anywhere in an alert for the default language, or [say:sr], [say:en] or another code for an explicit language. The tag is removed before speech. Text is not translated.</p></details>
+      <p>Only alerts containing [say] or [say:language] are spoken. Use [say] for the default language, or [say:sr], [say:en] or another code for an explicit language. Speech and [sound:name] tags are removed before speech. Text is not translated.</p></details>
       <details class="request-json"><summary>Request JSON</summary><label>Request parameters<textarea name="parameters" rows="14" spellcheck="false"></textarea></label>
       <p>Edit voice, response_format, provider and any other request options here. Model and input always come from the fields above and the alert or test message. Do not add them to this JSON.</p>
       <p>Use {{language}} for the alert language, such as sr, or {{locale}} for its regional code, such as sr-RS, inside any JSON string. Without a placeholder, language tags do not change these parameters.</p>
@@ -400,9 +510,10 @@
       seen.set(item, alert.signature);
       // A toast already present but incomplete at Start is still part of the baseline.
       if (previous === null || previous === alert.signature) continue;
+      alert.receivedAt = Date.now();
       count += 1;
       lastAlert = alert;
-      if (!session.error) {
+      if (!session.error && /\[say(?::[^\]]*)?\]/i.test(alert.message)) {
         if (session.queue.length >= 100) {
           session.error = 'More than 100 alerts are waiting. The waiting queue was cleared.';
           session.queue.length = 0;
@@ -446,7 +557,7 @@
   function start(config) {
     if (session && !session.error && (!log || log.isConnected)) return;
     stop();
-    const active = { queue: [], config: null, busy: false, error: '', notice: 'Loading speech settings…' };
+    const active = { queue: [], config: null, busy: false, skipped: 0, error: '', notice: 'Loading speech settings…' };
     session = active;
     observer ??= new MutationObserver(() => {
       if (log) scan();
@@ -469,6 +580,23 @@
     settingsDialog = null;
     show('SVKO Alert Speech\nSpeech settings could not be opened. Try again after reloading the chart.');
   }));
+  const panelReady = Promise.resolve(GM.getValue(PREFIX + 'panel', {})).catch(() => ({})).then(saved => {
+    saved = saved && typeof saved === 'object' ? saved : {};
+    panelState = { open: saved.open !== false, left: null, top: null, width: null, height: null };
+    for (const key of ['left', 'top', 'width', 'height']) {
+      if (Number.isFinite(saved[key]) && (key === 'left' || key === 'top' || saved[key] > 0)) panelState[key] = saved[key];
+    }
+    if (panelState.width !== null) panelState.width = Math.max(240, panelState.width);
+    if (panelState.height !== null) panelState.height = Math.max(100, panelState.height);
+    if (session) show(panelText);
+  });
+  GM_registerMenuCommand('Show debug panel', async () => {
+    await panelReady;
+    panelState.open = true;
+    show(panelText);
+    savePanel();
+  });
+  window.addEventListener('resize', fitPanel);
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', event => { if (event.persisted) start(); });
   start();

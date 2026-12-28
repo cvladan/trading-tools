@@ -3,7 +3,7 @@
   "title": "Hear what your TradingView alert says.",
   "name": "SVKO TradingView Alert Speech",
   "group": "tradingview",
-  "summary": "Read new TradingView alert messages aloud through OpenRouter and reuse saved recordings when the same message returns.",
+  "summary": "Choose which TradingView alerts to hear with a [say] tag. OpenRouter generates the speech and the script saves each recording for reuse.",
   "label": "Spoken alerts",
   "order": 11,
   "markets": [
@@ -13,7 +13,7 @@
   "licence": "SVKO 1.0",
   "install": [
     "Install Tampermonkey in your desktop browser and add the complete userscript. Keep only one copy enabled.",
-    "Reload a chart at www.tradingview.com and enable toast notifications for the TradingView alerts you want to hear.",
+    "Reload a chart at www.tradingview.com. Enable toast notifications and add [say] or [say:en] to each alert message you want to hear.",
     "Choose Speech settings from this script's Tampermonkey menu. Enter your OpenRouter API key, choose a speech model and set the default language.",
     "Use Test speech to check the current settings, then choose Save to keep them. Testing alone does not save settings.",
     "If playback is blocked, click Enable audio in the chart's speech panel. Trigger a new alert to check the complete flow."
@@ -40,7 +40,7 @@ An alert sound tells you something happened. Hearing the message tells you which
 
 ## How it solves the problem
 
-Alert Speech reads new TradingView alert toasts, generates speech through OpenRouter and plays each message in order. Its small chart panel shows the latest message, its time, the number of alerts detected and the speech status.
+Add `[say]` to the message of a TradingView alert you want to hear. When a new toast appears, the script sends the text to OpenRouter for speech and plays the recording. Untagged alerts stay silent in this script, even if a recording already exists.
 
 After generating a recording, the script saves it in Tampermonkey storage. When the same cleaned message, language and generation settings return, it reuses that recording without another generation request. A changed price in the message creates a different recording. Changing the model, voice or other request options can also require new audio.
 
@@ -48,13 +48,13 @@ The script starts automatically on TradingView chart pages. It reads the page's 
 
 ### Choose a language
 
-Write the alert in the language you want to hear. Without a tag, the saved default language applies. Add `[say]` to make that choice explicit, or use a language code such as `[say:en]` or `[say:sr]` anywhere in the message:
+Use `[say]` for the saved default language. To choose a language for one message, put a tag such as `[say:en]` or `[say:sr]` anywhere in it. For example, this alert uses English.
 
 ```text
 [say:en] NVDA crossed the level.
 ```
 
-The example is spoken as “NVDA crossed the level.” The tag is removed before generation. Language tags guide pronunciation; they do not translate the message. Use one language per message. Invalid or conflicting tags pause speech with an explanation, and pronunciation still depends on the selected model.
+The example is spoken as “NVDA crossed the level.” The tag is removed before generation. Language tags guide pronunciation. Write the message in the language you want to hear. Use one language per message. Invalid or conflicting tags pause speech with an explanation, and pronunciation still depends on the selected model.
 
 ### Set up and test the voice
 
@@ -64,7 +64,7 @@ Expand **Request JSON** to change the voice, audio format or provider options. *
 
 For advanced configuration, `{{language}}` and `{{locale}}` in JSON string values insert the selected language and its locale. **Request preview** shows the resolved request for the test message. The API key is sent separately.
 
-**Test speech** uses the fields currently on screen without saving them. It can generate and save a recording, or reuse one already stored. Choose **Save** separately to apply your settings. Testing, saving settings and reloading restart the listening session, reset the count and clear waiting alerts; saved recordings remain available.
+**Test speech** uses the fields currently on screen without saving them. It can generate and save a recording, or reuse one already stored. Choose **Save** separately to apply your settings. Testing, saving settings and reloading restart the listening session, reset the count and clear waiting alerts. Saved recordings remain available.
 
 If the browser blocks playback, click **Enable audio** in the chart panel. Native TradingView sounds remain unchanged. Turn off the native sound in the relevant alerts if you want speech alone. To stop this userscript, disable it in Tampermonkey and reload the chart.
 
@@ -72,9 +72,15 @@ If the browser blocks playback, click **Enable audio** in the chart panel. Nativ
 
 You need your own OpenRouter API key and access to a compatible speech model. Generating speech sends the cleaned message and request options to OpenRouter and the selected provider, and may incur API charges. The website does not generate speech or collect your key.
 
-The key is stored in this userscript's Tampermonkey settings. Saved recording records contain the request text, its options and audio, without the API key. This is local extension storage, not a cloud backup. There is no recording management screen or automatic expiry, and browser or extension storage limits still apply.
+The key is stored in this userscript's Tampermonkey settings. Saved recordings include the request text, its options and audio, without the API key. This is local extension storage, not a cloud backup. There is no recording management screen or automatic expiry, and browser or extension storage limits still apply.
 
-Each chart tab runs independently. Multiple tabs may speak the same alert, and simultaneous first requests may generate and charge for the same message more than once. Cancelling a request does not guarantee that generation was not already charged.
+### When several charts are open
+
+If the same text and language arrive in different tabs of one browser profile within three seconds, the first tab ready to play handles the alert. Other tabs skip it before requesting audio. **Duplicates skipped** shows how often this happened. Different messages can still overlap, and a repeat in the same tab remains eligible.
+
+Drag the debug panel by its title or resize it from the lower corner. Closing it leaves speech running. Choose **Show debug panel** in Tampermonkey to bring it back. The script remembers the size, position and visibility.
+
+If shared storage or Web Locks are unavailable, speech pauses. Another tab cannot take over an alert that a closed tab already claimed. Cancelling a generation request may still incur a charge.
 
 ### Playback and detection limits
 
@@ -86,4 +92,4 @@ Only one recording is generated and played at a time. A queue of more than 100 w
 
 ### Using it with Custom Sounds
 
-[Custom Sounds](/tools/custom-sounds/) selects local audio through a `[sound:...]` tag in the alert message. Alert Speech may speak that tag literally. The two scripts run independently, so speech and custom audio can overlap.
+A `[sound:soft-bell]` tag on its own plays a local recording through [Custom Sounds](/tools/custom-sounds/). Include `[say]` as well if you want both. Speech removes both tags before reading the message. The two recordings can overlap.
