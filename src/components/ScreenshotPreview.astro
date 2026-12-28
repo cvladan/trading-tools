@@ -1,13 +1,26 @@
 ---
-import { screenshotUrl, type Tool } from '../media';
+import { previewAttributes, screenshotUrl, type Tool } from '../media';
+import Icon from './Icon.astro';
 interface Props { tool: Tool; index?: number }
 const { tool, index = 0 } = Astro.props;
 const example = tool.data.screenshots[index];
 const fragment = index ? example.file : 'example';
 ---
-<a href={`/tools/${tool.id}/#${fragment}`} aria-label={`See ${tool.data.name} in use. ${example.label}`}>
+<a class="preview" href={'/tools/' + tool.id + '/#' + fragment}
+  aria-label={'See ' + tool.data.name + ' in use. ' + example.label}
+  {...previewAttributes(tool,index)}>
   <img width="2560" height="1440" src={screenshotUrl(tool, index)} alt={example.description} loading="lazy" decoding="async" />
+  <span><Icon name="zoom" size={18}/></span>
 </a>
 <style>
-  a, img { display:block; width:100%; height:auto; border-radius:8px }
+  a { display:block; position:relative; border-radius:10px; background:var(--surface-2); box-shadow:0 0 0 1px var(--border) }
+  img { display:block; width:100%; height:auto; border-radius:inherit }
+  span {
+    position:absolute; display:grid; place-items:center; width:41px; height:41px; right:14px; top:14px;
+    transform:translateY(5px); opacity:0; background:var(--accent-fill); border-radius:50%; color:var(--on-accent);
+    transition:transform .24s var(--ease),opacity .18s;
+  }
+  a[data-enlarge] { cursor:zoom-in }
+  a:is(:hover,:focus-visible) span { opacity:1; transform:none }
+  @media (hover:none) { span { opacity:1; transform:none; width:32px; height:32px; right:8px; top:8px } }
 </style>

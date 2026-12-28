@@ -7,3 +7,21 @@ export function screenshotUrl(tool: Tool, index = 0, annotated = true) {
   const { file } = tool.data.screenshots[index];
   return `/media/${folder}/${file}${annotated ? '-annotated' : ''}.webp`;
 }
+
+export function screenshotCredit(tool: Tool) {
+  if (tool.data.group === 'statistics') return {text:'Fictional transactions · Demo portfolio'};
+  if (tool.data.group === 'broker') return {text:'Simulated chart and position · No order placed'};
+  if (tool.id === 'tab-titles') return {text:'Chrome tab search · TradingView tabs'};
+  return {text:'Historical example · Chart by TradingView', chart:true};
+}
+
+export function previewAttributes(tool: Tool, index = 0, annotated = true) {
+  const example = tool.data.screenshots[index];
+  return {
+    'data-enlarge': screenshotUrl(tool, index, annotated),
+    'data-title': tool.data.name + ' · ' + example.label,
+    'data-caption': example.description,
+    'data-credit': screenshotCredit(tool).text,
+    'data-guide': '/tools/' + tool.id + '/' + (tool.data.downloadAvailable ? '#setup' : '')
+  };
+}

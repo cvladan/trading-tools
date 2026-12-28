@@ -1,0 +1,52 @@
+---
+import Icon from './Icon.astro';
+import { previewAttributes, type Tool } from '../media';
+interface Props { tool: Tool; label?: string; primary?: boolean }
+const { tool, label, primary } = Astro.props;
+---
+<a class:list={['sketch', { primary }]} href={'/tools/' + tool.id + '/#example'}
+  {...previewAttributes(tool)}
+  aria-label={'See ' + tool.data.name + ' in use'}>
+  <div class="sheet">
+    <img class="tool-illustration" src={'/media/illustrations/' + tool.id + '.webp'}
+      alt={tool.data.illustration} width="960" height="640" fetchpriority="high" />
+    <div class="caption">
+      <span>{label || tool.data.name.replace(/^SVKO (?:TradingView |Trade Nation |CFD )?/,'').replace('Stocks & NQ-ES Real Volume','Real Volume')}</span>
+      <b><Icon name="zoom" size={18}/>{tool.data.group === 'indicator' ? 'See on chart' : 'See example'}</b>
+    </div>
+  </div>
+</a>
+<style>
+  .sketch {
+    display:block; width:95%; margin-inline:auto; color:#192f4c; transform:rotate(2.8deg);
+    filter:drop-shadow(0 16px 15px #243a4b20) drop-shadow(0 2px 2px #0d28301c);
+    transition:transform .55s var(--ease); position:relative; cursor:zoom-in;
+  }
+  .sheet {
+    padding:3.2% 4.2% 3% 7.5%; background:var(--paper); border-radius:3px 6px 8px 3px;
+    mask:radial-gradient(circle at 0 50%,transparent 0 4.5px,black 5px) 0 0/100% 25px repeat-y;
+  }
+  .sheet::before {
+    content:''; position:absolute; left:5%; top:0; bottom:0;
+    width:1px; background:#ca664c40;
+  }
+  img { width:100%; mix-blend-mode:multiply; filter:brightness(1.22) saturate(.87); }
+  .caption {
+    border-top:1px solid #2752753d; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:3.2% 1% 0; line-height:1.2;
+  }
+  .caption span { font:400 clamp(1.28rem,1.95vw,1.7rem)/1.1 var(--pen); transform:rotate(-1.5deg) }
+  b { font-size:.9rem; display:inline-flex; align-items:center; gap:6px; white-space:nowrap }
+  @media (hover:hover) {
+    .sketch:hover { transform:rotate(.6deg) translateY(-5px) }
+    .sketch:hover b { text-decoration:underline; text-underline-offset:4px }
+  }
+  @media(max-width:1000px) {
+    .caption span { font-size:1.28rem }
+    b { font-size:.825rem }
+  }
+  @media(max-width:760px) {
+    .sketch { max-width:430px; width:92% }
+    .sheet { padding-top:1.5%; mask-size:100% 20px }
+  }
+</style>

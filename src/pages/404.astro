@@ -1,4 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 ---
-<Base title="Page not found" description="This address does not match a published page. Browse the Trading tools indicators and userscripts." noindex errorPage><section class="section-shell page-intro section-space"><div class="eyebrow">404 / NO PAGE AT THIS ADDRESS</div><h1>Page not found.</h1><p class="lead">This link does not point to a published page.</p><div class="button-row"><a class="button primary" href="/indicators/">Browse indicators ↗</a><a class="button secondary" href="/userscripts/">Browse userscripts ↗</a></div></section></Base>
+<Base title="Page not found" description="This address does not match a published page. Browse the Trading tools indicators and userscripts." noindex errorPage>
+  <section class="section-shell page-intro intro-split">
+    <div>
+      <h1>Page not found.</h1>
+      <p class="lead">There’s no guide at this address. Look up the tool by name in the catalogue.</p>
+      <div class="button-row">
+        <a class="button primary" href="/indicators/">Browse indicators <Icon name="next"/></a>
+        <a class="text-link" href="/userscripts/">Browse userscripts</a>
+      </div>
+    </div>
+    <figure>
+      <img src="/media/illustrations/symbol-mapper.webp" width="960" height="640" alt=""/>
+      <figcaption>404</figcaption>
+    </figure>
+  </section>
+</Base>
+<style>
+  section { min-height:55vh }
+  figure { position:relative; justify-self:center; width:min(84%,380px); transform:rotate(3deg) }
+  img { width:100%; border-radius:6px }
+  figcaption { position:absolute; right:-4%; bottom:-8%; color:var(--on-accent); font:400 2rem/1 var(--pen); padding:10px 25px 5px; background:var(--accent-fill); transform:rotate(-10deg) }
+</style>

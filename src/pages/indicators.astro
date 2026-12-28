@@ -1,12 +1,41 @@
 ---
-import Base from '../layouts/Base.astro';import ScreenshotPreview from '../components/ScreenshotPreview.astro';import ToolCard from '../components/ToolCard.astro';import {getCollection} from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ScreenshotPreview from '../components/ScreenshotPreview.astro';
+import ToolCard from '../components/ToolCard.astro';
+import Sketch from '../components/Sketch.astro';
+import Icon from '../components/Icon.astro';
+import { getCollection } from 'astro:content';
 import { catalogueSchema } from '../lib';
-const tools=await getCollection('tools');const find=(id:string)=>tools.find(t=>t.id===id)!;
+const tools = (await getCollection('tools')).filter(t=>t.data.group==='indicator');
+const find = (id:string) => tools.find(t=>t.id===id)!;
 ---
-<Base structuredData={[catalogueSchema('TradingView indicators', tools.filter(t=>t.data.group==='indicator'), Astro.url.pathname, Astro.site!)]} title="TradingView indicators for CFD charts" description="Pine indicators for CFD trading in TradingView. Connect CFD tickers to exchange symbols for company information, volume and percentage levels.">
-<section class="section-shell page-intro"><div class="eyebrow">INDICATORS / TRADINGVIEW PINE</div><h1>Your CFD chart.<br/><span>The underlying context.</span></h1><p class="lead">When you view a stock CFD, these indicators can show data for the matching stock symbol listed on Nasdaq or the NYSE. With the symbol mapping set up, they select that exchange symbol automatically and display its company information or volume beside your CFD chart. Index CFDs use suitable futures and ETFs for percentage levels and a volume activity proxy.</p><div class="jump-links"><a href="#setup">Start here ↘</a><a href="#stocks">Stocks ↘</a><a href="#indices">Indices ↘</a></div></section>
-<section class="section-shell"><p class="device-note">Read on mobile, set up on desktop. These indicators are designed around the author’s desktop workflow. TradingView mobile can render Pine, but their mobile output has not been reviewed or tested by the author.</p></section>
-<section id="setup" class="section-shell setup-feature"><div><div class="eyebrow">START HERE / SHARED SETUP</div><h2>Set up shared<br/>symbol mapping.</h2><p>Symbol Mapper matches a broker CFD ticker to its exchange symbol. Add it to the chart and connect both code inputs in each indicator that needs it.</p><p class="muted">It stays visually silent. Keep it on the chart while those inputs are used. A suitable local mapping or explicit volume formula takes priority, so Mapper is not always required.</p><a href="/tools/symbol-mapper/" class="button primary">Set up Symbol Mapper <span aria-hidden="true">↗</span></a></div><ScreenshotPreview tool={find('symbol-mapper')}/></section>
-<section id="stocks" class="section-shell section-space"><div class="section-heading"><div><div class="eyebrow">01 / STOCKS</div><h2>Company information<br/>and stock volume.</h2></div><p>See the company behind a stock CFD and choose its exchange volume. Source coverage and broker mappings still matter.</p></div><div class="tool-grid two"><ToolCard tool={find('info')}/><ToolCard tool={find('real-volume')}/></div></section>
-<section id="indices" class="section-shell section-space border-top"><div class="section-heading"><div><div class="eyebrow">02 / INDICES</div><h2>Index CFD levels<br/>and volume proxies.</h2></div><p>Levels focuses on Nasdaq 100 and S&P 500 CFDs. Real Volume combines defined futures and ETF sources into an activity proxy.</p></div><div class="tool-grid two"><ToolCard tool={find('cfd-levels')}/><ToolCard tool={find('real-volume')} volumeMarket="indices"/></div><p class="section-footnote">Real Volume is the same tool in both sections. Indices do not have directly traded volume. IG and Trade Nation mappings are configuration specific, not universal broker support.</p></section>
+<Base structuredData={[catalogueSchema('TradingView indicators', tools, Astro.url.pathname, Astro.site!)]} title="TradingView indicators for CFD charts" description="Pine indicators for CFD trading in TradingView. Connect CFD tickers to exchange symbols for company information, volume and percentage levels.">
+  <section class="section-shell page-intro intro-split">
+    <div>
+      <h1>Your CFD chart. <br/>The underlying context.</h1>
+      <p class="lead">Your broker uses a different ticker from the stock exchange. With a mapping in place, these Pine indicators can find the listing on Nasdaq or the NYSE and show company data or exchange volume on your CFD chart.</p>
+      <div class="jump-links"><a href="#setup">Symbol mapping</a><a href="#stocks">Stocks</a><a href="#indices">Indices</a></div>
+    </div>
+    <Sketch tool={find('symbol-mapper')}/>
+  </section>
+  <section id="setup" class="section-shell setup-feature">
+    <div>
+      <h2>Pair the two symbols</h2>
+      <p>For Nvidia, Symbol Mapper connects the broker’s NVDA.EX ticker to NASDAQ:NVDA. Connect both code inputs in each indicator that needs it and leave Mapper on the chart.</p>
+      <p class="muted">Mapper makes no visible marks on its own. An indicator’s own mapping or volume formula takes priority when available.</p>
+      <a href="/tools/symbol-mapper/" class="button primary">Set up Symbol Mapper <Icon name="next"/></a>
+    </div>
+    <ScreenshotPreview tool={find('symbol-mapper')}/>
+  </section>
+  <section id="stocks" class="section-shell catalogue">
+    <div class="section-heading"><h2>Stocks</h2><p>Check the company behind a CFD or follow share volume on its home exchange. Coverage depends on the listing and your data feed.</p></div>
+    <div class="tool-grid"><ToolCard tool={find('info')}/><ToolCard tool={find('real-volume')}/></div>
+  </section>
+  <section id="indices" class="section-shell catalogue">
+    <div class="section-heading"><h2>Indices</h2><p>Use futures or ETFs as a reference for levels on Nasdaq 100 and S&amp;P 500 CFDs. Their combined volume gives a proxy for activity in the index.</p></div>
+    <div class="tool-grid"><ToolCard tool={find('cfd-levels')}/><ToolCard tool={find('real-volume')} volumeMarket="indices"/></div>
+    <p class="section-footnote">Real Volume is the same tool in both sections. An index has no directly traded volume. IG and Trade Nation mappings depend on your configuration.</p>
+    <p class="device-note">Set up the indicators on desktop. TradingView mobile can display Pine indicators, but I haven’t tested the output of these tools on mobile. You can read the guides and browse the source on any device.</p>
+  </section>
 </Base>
+<style>.device-note { margin-top:32px }</style>

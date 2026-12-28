@@ -1,11 +1,35 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolCard from '../../components/ToolCard.astro';
+import Icon from '../../components/Icon.astro';
 import {getCollection} from 'astro:content';
 import {catalogueSchema} from '../../lib';
 const tools=(await getCollection('tools')).filter(t=>t.data.group==='tradingview').sort((a,b)=>a.data.order-b.data.order);
+const groups=[
+  { id:'charts', name:'Charts and tabs', ids:['tradingview-links','tab-titles','watchlist','tradingview-ai'] },
+  { id:'sound', name:'Audio and alerts', ids:['alert-speech','custom-sounds','squawkbox'] }
+];
 ---
 <Base title="TradingView browser userscripts" description="Customise the TradingView website with speech, custom alert sounds, AI questions, ticker links, tab titles and watchlist prices." structuredData={[catalogueSchema('TradingView userscripts',tools,Astro.url.pathname,Astro.site!)]}>
-<section class="section-shell page-intro"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/userscripts/">Userscripts</a><span>/</span><span aria-current="page">TradingView</span></nav><div class="eyebrow">TRADINGVIEW WEBSITE / DESKTOP BROWSER</div><h1>TradingView userscripts.</h1><p class="lead">Hear price movements and alert messages, choose custom alert sounds, customise tabs, open charts from ticker text, prepare AI questions and see watchlist prices on hover.</p><div class="jump-links"><a href="/install/">Installation guide ↗</a><a href="/about/#browser">Why I use a dedicated browser ↗</a></div><div class="notice"><div><strong>For the TradingView website.</strong><p>Install with a desktop userscript manager such as Tampermonkey. These tools are not Pine indicators and do not run inside the native TradingView Desktop app. Check each tool's browser and manager requirements.</p></div></div></section>
-<section class="section-shell section-space"><h2>Browser enhancements</h2><div class="tool-grid two">{tools.map(tool=><ToolCard tool={tool}/>)}</div></section>
+  <section class="section-shell page-intro intro-split">
+    <div>
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/userscripts/">Userscripts</a><span>/</span><span aria-current="page">TradingView</span></nav>
+      <h1>TradingView userscripts.</h1>
+      <p class="lead">Jump to a ticker, organise your tabs or hear a price move while you’re looking at another chart.</p>
+      <nav aria-label="Browse tools" class="jump-links"><a href="#charts">Charts and tabs <Icon name="down" size={16}/></a><a href="#sound">Audio and alerts <Icon name="down" size={16}/></a></nav>
+    </div>
+    <aside class="notice">
+      <strong>Use a desktop browser</strong>
+      <p>These tools run on the TradingView website with a userscript manager such as Tampermonkey. They are separate from Pine indicators and don’t run in the native TradingView Desktop app.</p>
+      <a href="/install/">Installation guide</a><br/><a href="/about/#browser">Why I use a dedicated browser</a>
+    </aside>
+  </section>
+  {groups.map(group=>
+    <section class="section-shell catalogue" id={group.id}>
+      <div class="section-heading"><h2>{group.name}</h2></div>
+      <div class="tool-grid">
+        {group.ids.map(id=><ToolCard tool={tools.find(tool=>tool.id===id)!}/>)}
+      </div>
+    </section>
+  )}
 </Base>

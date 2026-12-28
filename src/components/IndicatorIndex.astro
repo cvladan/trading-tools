@@ -1,0 +1,82 @@
+---
+import Icon from './Icon.astro';
+import ScreenshotPreview from './ScreenshotPreview.astro';
+import type { Tool } from '../media';
+interface Props { tools: Tool[] }
+const {tools}=Astro.props;
+const entries = [
+  ['real-volume', 'Real Volume', 'How many Nvidia shares changed hands?', 'The bars use share volume from Nasdaq. The orange line combines that volume with the CFD price to calculate Real VWAP.'],
+  ['info', 'Info', 'When does Apple report earnings?', 'Match the stock CFD to NASDAQ:AAPL. Info puts the next report date, the company name and valuation beside your chart.'],
+  ['cfd-levels', 'Levels', 'Where is the 1% level on my CFD?', 'Levels uses the reference market’s daily move to place the 0% line, then marks the moves you choose above and below it.'],
+  ['symbol-mapper', 'Symbol Mapper', 'Which listing belongs to this CFD?', 'Match the broker ticker to the listed share once. Connect both Mapper inputs in each indicator that needs the same match.'],
+].map(([id, name, question, text])=>({tool:tools.find(t=>t.id===id)!, name, question, text}));
+---
+<section class="index section-space" id="indicators">
+  <div class="section-shell">
+    <header>
+      <h2>TradingView indicators</h2>
+      <a class="text-link" href="/indicators/">All indicators and setup <Icon name="next" size={17}/></a>
+    </header>
+    <div class="switches" role="radiogroup" aria-label="Indicator example" hidden>
+      {entries.map(({tool, name},i)=><label>
+        <input type="radio" name="indicator" value={tool.id} checked={i===0} />{name}
+      </label>)}
+    </div>
+    <div class="sheets" aria-live="polite">
+      {entries.map(({tool,name,question,text})=>
+        <article data-indicator={tool.id}>
+          <div>
+            <h3>{question}</h3>
+            <p>{text}</p>
+            <a class="text-link" href={'/tools/'+tool.id+'/'}>Open the {name} guide <Icon name="next" size={17}/></a>
+          </div>
+          <ScreenshotPreview tool={tool} />
+        </article>
+      )}
+    </div>
+    <p class="credit">Historical chart examples from <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a>.</p>
+  </div>
+</section>
+<script>
+  const choices = document.querySelector<HTMLElement>('#indicators .switches')!;
+  const radios = choices.querySelectorAll<HTMLInputElement>('input');
+  function selectIndicator() {
+    const value = Array.from(radios).find(radio=>radio.checked)?.value;
+    for (const row of document.querySelectorAll<HTMLElement>('[data-indicator]')) {
+      row.hidden = row.dataset.indicator !== value;
+    }
+  }
+  choices.hidden = false;
+  choices.addEventListener('change', selectIndicator);
+  selectIndicator();
+</script>
+<style>
+  .index { background:var(--surface-2) }
+  header,.switches:not([hidden]) { display:flex; align-items:center; flex-wrap:wrap; gap:6px 22px }
+  header { justify-content:space-between }
+  .switches { margin-block:30px 12px; border-bottom:1px solid var(--border) }
+  label { position:relative; padding:13px 5px; color:var(--muted); font-size:1.04rem; font-weight:600 }
+  label:first-child { padding-left:0 }
+  label:has(:checked) { box-shadow:0 3px var(--text); color:var(--text) }
+  label:hover { color:var(--text) }
+  input { position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:pointer }
+  label:has(:focus-visible) { outline:3px solid var(--focus); outline-offset:3px }
+  article:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.55fr); align-items:center; gap:6%; padding-top:26px }
+  h3 { font-size:clamp(1.75rem,2.65vw,2.75rem) }
+  p { margin:19px 0 12px }
+  .credit { font-size:.875rem; text-align:right; color:var(--muted); margin:14px 0 0 }
+  @media(scripting:enabled) {
+    .switches[hidden] + .sheets article:not(:first-child) { display:none }
+  }
+  @media(max-width:760px) {
+    article:not([hidden]) { grid-template-columns:1fr; gap:14px }
+    .switches:not([hidden]) { gap:0 14px; margin:15px 0 4px }
+    label { font-size:.92rem; padding-inline:0 }
+    .credit { text-align:left }
+  }
+  @media(max-width:480px) {
+    .switches:not([hidden]) { display:grid; grid-template-columns:1fr 1fr; border:0; background:var(--surface-3); border-radius:10px; padding:4px; gap:2px }
+    label { padding:10px 3px; text-align:center; border-radius:7px }
+    label:has(:checked) { box-shadow:none; background:var(--surface) }
+  }
+</style>

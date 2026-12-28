@@ -1,0 +1,61 @@
+---
+interface Props { items: {slug:string; text:string}[] }
+const {items} = Astro.props;
+---
+<nav class="guide-index" aria-label="On this page">
+  <details open>
+    <summary>On this page</summary>
+    <div>
+      {items.map(({slug,text})=><a href={'#'+slug}>{text}</a>)}
+    </div>
+  </details>
+</nav>
+<script>
+  for (const index of document.querySelectorAll<HTMLDetailsElement>('.guide-index details')) {
+    const small = window.matchMedia('(max-width: 860px)');
+    const adapt = () => { index.open = !small.matches; };
+    adapt();
+    small.addEventListener('change', adapt);
+    const links = Array.from(index.querySelectorAll('a'));
+    const sections = links.map(link=>document.getElementById(link.hash.slice(1)));
+    let active = -1;
+    let frame = 0;
+    const markSection = () => {
+      frame = 0;
+      const top = index.getBoundingClientRect().top + 95;
+      let selected = 0;
+      sections.forEach((section, i) => {
+        if (section && section.getBoundingClientRect().top <= top) selected = i;
+      });
+      if (active === selected) return;
+      active = selected;
+      links.forEach((link,i) => {
+        if (i===selected) link.setAttribute('aria-current','location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(markSection); };
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('resize',schedule);
+    document.fonts.ready.then(schedule);
+    index.addEventListener('click',event=>{
+      if(small.matches && event.target instanceof HTMLAnchorElement) index.open=false;
+    });
+  }
+</script>
+<style>
+  nav { position:sticky; top:calc(var(--header) + 26px); align-self:start; max-height:calc(100dvh - var(--header) - 60px); overflow:auto; padding:6px; margin:-6px }
+  summary { font:700 1.08rem/1.35 var(--display); color:var(--text); letter-spacing:-.02em; padding:9px 0; min-height:44px }
+  summary::marker { font-size:.78em; color:var(--muted) }
+  details>div { display:grid; gap:1px }
+  a { padding:8px 10px; font-size:.95rem; line-height:1.36; color:var(--muted); border-radius:6px }
+  a:hover { color:var(--text); background:var(--surface-2) }
+  a[aria-current] { background:var(--soft); color:var(--accent); font-weight:600 }
+  @media(max-width:860px) {
+    nav { top:var(--header); z-index:3; margin:0; padding:6px 16px; background:var(--surface-2); border-bottom:1px solid var(--border); max-height:65dvh }
+    summary { position:sticky; top:-6px; background:var(--surface-2) }
+    details[open] summary { border-bottom:1px solid var(--border) }
+    a { padding:12px 0 }
+    a[aria-current] { padding-inline:8px }
+  }
+</style>

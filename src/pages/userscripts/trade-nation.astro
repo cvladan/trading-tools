@@ -1,11 +1,29 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ToolCard from '../../components/ToolCard.astro';
+import Sketch from '../../components/Sketch.astro';
+import Icon from '../../components/Icon.astro';
 import {getCollection} from 'astro:content';
 import {catalogueSchema} from '../../lib';
 const tools=(await getCollection('tools')).filter(t=>t.data.group==='broker').sort((a,b)=>a.data.order-b.data.order);
 ---
 <Base title="Trade Nation browser userscripts" description="Manual trading shortcuts and a position overlay for supported Trade Nation chart pages. Read the Hotkeys setup and browser requirements." structuredData={[catalogueSchema('Trade Nation userscripts',tools,Astro.url.pathname,Astro.site!)]}>
-<section class="section-shell page-intro"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/userscripts/">Userscripts</a><span>/</span><span aria-current="page">Trade Nation</span></nav><div class="eyebrow">TRADE NATION / DESKTOP BROWSER</div><h1>Trade Nation userscripts.</h1><p class="lead">Add manual trading shortcuts and a position overlay to supported broker chart pages. Hotkeys also supports the documented TradeDirect365 pages.</p><div class="jump-links"><a href="/install/">Installation guide ↗</a></div><div class="notice"><div><strong>Review the setup before using shortcuts.</strong><p>Hotkeys requires a desktop browser and userscript manager. Follow its documented Firefox or Chrome and Violentmonkey setup, and start on a demo account.</p></div></div></section>
-<section class="section-shell section-space"><h2>Trading shortcuts</h2><div class="tool-grid two">{tools.map(tool=><ToolCard tool={tool}/>)}</div></section>
+  <section class="section-shell page-intro intro-split">
+    <div>
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/userscripts/">Userscripts</a><span>/</span><span aria-current="page">Trade Nation</span></nav>
+      <h1>Trade Nation userscripts.</h1>
+      <p class="lead">Place and manage orders with the keyboard. Keep the entry price, stop and target in sight on supported broker charts.</p>
+      <div class="jump-links"><a href="/install/">Installation guide <Icon name="guide"/></a></div>
+    </div>
+    <Sketch tool={tools[0]}/>
+  </section>
+  <section class="section-shell catalogue">
+    <div class="section-heading"><h2>Trading shortcuts</h2></div>
+    <div class="tool-grid">{tools.map(tool=><ToolCard tool={tool}/>)}</div>
+    <aside class="notice">
+      <strong>Start on a demo account</strong>
+      <p>Hotkeys can submit orders. Check the configuration and try the shortcuts on a demo chart first. The documented setup uses Firefox or Chrome with Violentmonkey on desktop.</p>
+    </aside>
+  </section>
 </Base>
+<style>.notice { margin-top:28px }</style>
