@@ -1,0 +1,80 @@
+---
+import { chartUrl, type Chart } from '../charts';
+interface Props { examples: Chart[] }
+const { examples } = Astro.props;
+---
+<div class="charts">
+  <div class="controls">
+    {examples.length > 1 ?
+      <div role="radiogroup" aria-label="Chart example">
+        {examples.map((chart, index) => (
+          <label>
+            <input type="radio" id={chart.file} name="example" value={chart.file} checked={index === 0} />
+            {chart.label}
+          </label>
+        ))}
+      </div> : <strong>{examples[0].label}</strong>}
+    <div role="radiogroup" aria-label="Chart annotations">
+      <label><input type="radio" name="view" value="annotated" checked />Annotated</label>
+      <label><input type="radio" name="view" value="original" />Original</label>
+    </div>
+  </div>
+  {examples.map(chart => (
+    <figure>
+      {[true, false].map(annotated => (
+        <a class:list={['chart', { annotated }]} href={chartUrl(chart, annotated)} target="_blank" rel="noopener">
+          <img width="2560" height="1440" src={chartUrl(chart, annotated)}
+            alt={`${chart.label}. ${annotated ? 'Annotated' : 'Original'} TradingView chart.`}
+            loading={annotated && chart === examples[0] ? 'eager' : 'lazy'} />
+          <span>Full size <span aria-hidden="true">↗</span></span>
+        </a>
+      ))}
+      <figcaption>
+        <p>{chart.description}</p>
+        <small>Historical example · Chart by <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a></small>
+      </figcaption>
+    </figure>
+  ))}
+</div>
+
+<script>
+  const example = document.getElementById(location.hash.slice(1));
+  if (example instanceof HTMLInputElement && example.name === 'example') example.checked = true;
+</script>
+
+<style>
+  .charts { margin-bottom:40px }
+  .controls { display:flex; align-items:center; flex-wrap:wrap; gap:12px; justify-content:space-between; margin-bottom:14px }
+  .controls strong { font-size:18px; letter-spacing:-.02em }
+  [role=radiogroup] { display:flex; padding:3px; border:1px solid var(--border); background:var(--surface); border-radius:10px }
+  label { position:relative; text-align:center; padding:8px 15px; font-size:14px; font-weight:600; line-height:1.5;
+    color:var(--muted); cursor:pointer; border-radius:7px }
+  input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer }
+  label:hover { color:var(--text) }
+  label:has(:checked) { background:var(--surface-3); color:var(--text) }
+  [role=radiogroup]:last-child label:has(:checked) { background:var(--accent-fill); color:var(--on-accent) }
+  label:has(:focus-visible) { outline:2px solid var(--accent); outline-offset:4px }
+  figure { position:relative; margin:0 }
+  .charts:has(label:first-child [name=example]:checked) figure:last-of-type:not(:first-of-type),
+  .charts:has(label:nth-child(2) [name=example]:checked) figure:first-of-type,
+  .charts:has([value=original]:checked) .annotated,
+  .charts:has([value=annotated]:checked) .chart:not(.annotated) { display:none }
+  .chart, img { display:block; border-radius:12px }
+  img { width:100%; height:auto; border:1px solid var(--border) }
+  .chart { cursor:zoom-in }
+  .chart > span { position:absolute; right:0; bottom:0; font-size:14px; font-weight:600; color:var(--text) }
+  .chart > span span { color:var(--accent) }
+  .chart:hover > span, small a { text-decoration:underline; text-underline-offset:3px }
+  figcaption { padding-top:15px; font-size:15px; color:var(--muted) }
+  p { margin:0 0 8px; max-width:78ch }
+  small { display:block; padding-right:82px; font-size:13px }
+  @media (max-width:580px) {
+    .controls { gap:8px }
+    .controls strong { font-size:16px }
+    label { padding:9px 10px; font-size:13px }
+    [role=radiogroup] { flex:1 0 100% }
+    label { flex:1 }
+    .chart, img { border-radius:7px }
+    figcaption { font-size:14px }
+  }
+</style>
