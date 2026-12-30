@@ -4,7 +4,6 @@ import Icon from './Icon.astro';
 interface Props { tool: Tool }
 const { tool } = Astro.props;
 const { name, screenshots } = tool.data;
-const credit = screenshotCredit(tool);
 const sections = [...new Set(screenshots.map(s => s.section).filter(Boolean))];
 ---
 <div class="gallery">
@@ -42,8 +41,9 @@ const sections = [...new Set(screenshots.map(s => s.section).filter(Boolean))];
       <label><input type="radio" name="view" value="original" />Original</label>
     </div>
   </div>
-  {screenshots.map((example, index) => (
-    <figure data-example={example.file} id={example.section ? example.file : undefined}>
+  {screenshots.map((example, index) => {
+    const credit = screenshotCredit(tool, index);
+    return <figure data-example={example.file} id={example.section ? example.file : undefined}>
       {[true, false].map(annotated => (
         <a class:list={['capture', { annotated }]} href={screenshotUrl(tool, index, annotated)} target="_blank" rel="noopener"
           {...previewAttributes(tool, index, annotated)}>
@@ -62,7 +62,7 @@ const sections = [...new Set(screenshots.map(s => s.section).filter(Boolean))];
         </small>
       </figcaption>
     </figure>
-  ))}
+  })}
 </div>
 
 <script>

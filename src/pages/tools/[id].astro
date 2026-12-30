@@ -59,6 +59,7 @@ const pine = d.group === 'indicator';
             <p>Use a desktop browser with a userscript manager.
               {d.group === 'tradingview' ? ' These tools run on the TradingView website. The native TradingView Desktop app cannot load them.' :
                d.group === 'statistics' ? ' Collect history on the supported Trade Nation platform, then view the archive on another HTTPS page.' :
+               tool.id === 'trade-nation-tweaks' ? ' Tweaks runs in Open Positions on the Trade Nation desktop website.' :
                ' Check the supported broker pages and try the shortcuts on a demo account first.'}
             </p>}
           <ol>{d.install.map(step=><li>{step}</li>)}</ol>

@@ -13,18 +13,24 @@
   "source": "SVKO Trade Nation Hotkeys.user.js",
   "licence": "SVKO 1.0",
   "install": [
-    "Use the documented Firefox or Chrome and Violentmonkey setup.",
-    "Add the complete source and review CONFIG before using any shortcut.",
+    "Use Edge with Tampermonkey or Firefox or Chrome with Violentmonkey.",
+    "If you already have Trade Nation Hotkeys - Market Buy/Sell, replace its contents with this source. Keep only one copy enabled.",
     "Set DEMO_ONLY to true for your first checks and open a supported demo chart."
   ],
   "related": [
+    "trade-nation-tweaks",
     "trading-statistics"
   ],
   "illustration": "The Ctrl, Alt and B keys sit in front of price candles.",
   "screenshots": [
     {
       "file": "trade-nation-hotkeys",
-      "label": "Position overlay",
+      "label": "Entry lines",
+      "description": "Two blue lines mark two entries on the same Trade Nation chart. The crop leaves out the market name, prices and position sizes."
+    },
+    {
+      "file": "trade-nation-hotkeys-example",
+      "label": "Stop and target",
       "description": "The blue line shows the entry at 140.00. The orange stop sits at 138.50 and the green take profit level at 142.75. The shortcut reminder appears at the bottom."
     }
   ]
@@ -48,6 +54,8 @@ The script supplies shortcuts for market buy and sell, moving a selected stop to
 | Ctrl + Alt + X | Close the selected position |
 | Ctrl + Alt + A | Close positions on the current chart market by default |
 
+You can also open this chart by clicking a position with [Trade Nation Tweaks](/tools/trade-nation-tweaks/).
+
 ### Read the configuration first
 
 **These shortcuts can submit real orders.** `DEMO_ONLY` is `false` in the source, so set it to `true` for initial testing. The default stake is `0.5`, stop distance is 10 points multiplied by the market's `BetPer`, and the break even offset is one point better than entry. These are configurable values, not recommendations for a position.
@@ -56,7 +64,7 @@ The script's selected position may be the latest one it opened, the newest open 
 
 ### Overlay and supported pages
 
-Entry, stop and take profit lines are read only, not draggable. The overlay disables itself when Trade From Chart is detected, while the hotkeys remain available.
+The blue lines mark entries. You can read the levels but cannot drag them to change a position. I checked the overlay in Edge with Tampermonkey on a Trade Nation CFD Quick Chart without using an order shortcut. The overlay disables itself when Trade From Chart is detected, while the hotkeys remain available.
 
 Supported hosts are `chart.tradenation.com`, `demochart.tradenation.com`, `chart-cfd.tradenation.com`, and the documented chart/demo hosts on `tradedirect365.com` and `tradedirect365.com.au`. This is not an IG integration or a TradingView add-on.
 

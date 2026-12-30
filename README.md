@@ -41,7 +41,7 @@ Use an authorised Cloudflare account. Credentials stay in Wrangler's local crede
 
 Public content uses British English. Tool pages explain the problem, the practical solution, setup and relevant limitations. Source copies in `public/sources/` are separate from the site implementation and retain their notices.
 
-Each tool has an illustration in the style of ink and gouache and a gallery of original and annotated screenshots. The homepage chart uses illustrative values. The Hotkeys and Trading Statistics examples use simulated data. Keep account details and private records out of public media.
+Each tool has an ink and gouache illustration and a gallery with original and annotated views. The Hotkeys entry lines come from a cropped Trade Nation chart. The stop and target example, Tweaks table, Trading Statistics portfolio and homepage chart use illustrative data. Keep account details and private records out of public media.
 
 The website is responsive and can be read on phones. Userscripts require a supported desktop browser and manager. Pine mobile rendering is possible, but the author's mobile output has not been reviewed or tested.
 

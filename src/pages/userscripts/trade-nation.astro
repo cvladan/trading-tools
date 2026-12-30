@@ -7,22 +7,22 @@ import {getCollection} from 'astro:content';
 import {catalogueSchema} from '../../lib';
 const tools=(await getCollection('tools')).filter(t=>t.data.group==='broker').sort((a,b)=>a.data.order-b.data.order);
 ---
-<Base title="Trade Nation browser userscripts" description="Manual trading shortcuts and a position overlay for supported Trade Nation chart pages. Read the Hotkeys setup and browser requirements." structuredData={[catalogueSchema('Trade Nation userscripts',tools,Astro.url.pathname,Astro.site!)]}>
+<Base title="Trade Nation browser userscripts" description="Compare entry prices, check market details and open charts with Tweaks. See position lines and use manual trading shortcuts with Hotkeys." structuredData={[catalogueSchema('Trade Nation userscripts',tools,Astro.url.pathname,Astro.site!)]}>
   <section class="section-shell page-intro intro-split">
     <div>
       <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/userscripts/">Userscripts</a><span>/</span><span aria-current="page">Trade Nation</span></nav>
       <h1>Trade Nation userscripts.</h1>
-      <p class="lead">Place and manage orders with the keyboard. Keep the entry price, stop and target in sight on supported broker charts.</p>
+      <p class="lead">Use Tweaks to check a price move or open a chart from Open Positions. Hotkeys adds entry lines and keyboard shortcuts to the chart. You can install either script on its own.</p>
       <div class="jump-links"><a href="/install/">Installation guide <Icon name="guide"/></a></div>
     </div>
     <Sketch tool={tools[0]}/>
   </section>
   <section class="section-shell catalogue">
-    <div class="section-heading"><h2>Trading shortcuts</h2></div>
+    <div class="section-heading"><h2>Positions and charts</h2></div>
     <div class="tool-grid">{tools.map(tool=><ToolCard tool={tool}/>)}</div>
     <aside class="notice">
       <strong>Start on a demo account</strong>
-      <p>Hotkeys can submit orders. Check the configuration and try the shortcuts on a demo chart first. The documented setup uses Firefox or Chrome with Violentmonkey on desktop.</p>
+      <p>Hotkeys can submit orders. Check its settings and try the shortcuts on a demo chart first. Tweaks only displays information and opens charts.</p>
     </aside>
   </section>
 </Base>

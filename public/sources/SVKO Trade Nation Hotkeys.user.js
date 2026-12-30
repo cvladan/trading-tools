@@ -1,8 +1,9 @@
 // ==UserScript==
-// @name         Trade Nation Hotkeys - Market Buy/Sell
+// @name         SVKO Trade Nation Hotkeys
 // @namespace    https://github.com/cvladan/svko-hougaard-trading
-// @version      0.6.9
-// @description  Manual Violentmonkey userscript hotkeys (Firefox/Chrome) and read-only position/SL/TP chart overlay for Trade Nation.
+// @version      0.6.10
+// @description  Manual trading shortcuts and a read-only overlay for entries, stops and targets on Trade Nation charts.
+// @icon         https://tradenation.com/favicon-32x32.png
 // @match        https://chart.tradenation.com/*
 // @match        https://demochart.tradenation.com/*
 // @match        https://chart-cfd.tradenation.com/*
