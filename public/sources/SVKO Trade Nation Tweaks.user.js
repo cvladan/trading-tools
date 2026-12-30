@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         SVKO Trade Nation Tweaks
 // @namespace    cvladan.com
-// @version      0.3.0
-// @description  See price changes, check market information and open Quick Chart from Trade Nation positions.
+// @version      0.4.0
+// @description  Compare price moves and margin rates, check market details and open Quick Chart from Trade Nation positions.
 // @author       cvladan
 // @icon         https://tradenation.com/favicon-32x32.png
 // @match        https://platform-cfd.tradenation.com/Advanced.aspx*
@@ -27,6 +27,7 @@
 
   const content = document.getElementById('divDynamicContent');
   if (!content) return;
+  const page = typeof unsafeWindow === 'undefined' ? window : unsafeWindow;
   let positions;
   const chartCells = `td:is(.yui-dt-col-MarketName, .yui-dt-col-Direction, .yui-dt-col-Stake,
     .yui-dt-col-OpeningPrice, .yui-dt-col-CurrentPrice, .yui-dt-col-OpenPL,
@@ -49,6 +50,20 @@
     }
     #divCurrentPositions [data-svko-change^="−"]::after { color: #bf4045; }
     #divCurrentPositions [data-svko-change^="+"]::after { color: #13804c; }
+    #divCurrentPositions [data-svko-margin] {
+      position: relative; width: fit-content; margin-left: auto; overflow: visible; color: inherit;
+    }
+    #divCurrentPositions td:hover > [data-svko-margin]::before {
+      content: attr(data-svko-margin);
+      position: absolute; right: calc(100% + 4px); top: 50%; transform: translateY(-50%);
+      background: #233342; color: white; border-radius: 5px; padding: 2px 5px;
+      font-size: 11px; line-height: 16px; pointer-events: none; z-index: 1;
+    }
+    #divCurrentPositions [data-svko-band] {
+      text-decoration: underline 1.5px; text-underline-offset: 2px;
+    }
+    #divCurrentPositions [data-svko-band="high"] { color: #a04f53; }
+    #divCurrentPositions [data-svko-band="low"] { color: #32785a; }
     #svko-market-info {
       position: fixed; z-index: 10000; pointer-events: none;
       box-sizing: border-box; width: min(342px, 100vw - 16px);
@@ -69,10 +84,36 @@
   `;
 
   function price(element) {
-    return Number(element?.textContent.trim().replaceAll(',', '') || NaN);
+    return Number(element?.textContent.replace(/[\s,\p{Sc}]/gu, '') || NaN);
   }
 
-  function update(row) {
+  function updateMargin(row) {
+    const cell = row.querySelector('.yui-dt-col-IMR .yui-dt-liner');
+    if (!cell) return;
+    const amount = price(cell);
+    const value = price(row.querySelector('.yui-dt-col-NotionalValue'));
+    if (!Number.isFinite(amount) || amount < 0 || !Number.isFinite(value) || !value) {
+      delete cell.dataset.svkoMargin;
+      delete cell.dataset.svkoBand;
+      return;
+    }
+
+    // Trade Nation rounds Notional Value to whole units in the table.
+    const record = page.CurrentPositionsTab?._dataTable?.getRecord?.(row);
+    const margin = record?.getData('IMR');
+    const notional = record?.getData('NotionalValue');
+    const useRecord = Number.isFinite(margin) && Math.round(margin * 100) === Math.round(amount * 100) &&
+      Number.isFinite(notional) && Math.round(notional) === value;
+    const rate = useRecord ? margin / Math.abs(notional) : amount / Math.abs(value);
+    const label = (rate * 100).toFixed(2);
+    if (cell.dataset.svkoMargin === label + '%') return;
+    cell.dataset.svkoMargin = label + '%';
+    const difference = Number(label) - 7.5;
+    if (!difference) delete cell.dataset.svkoBand;
+    else cell.dataset.svkoBand = difference > 0 ? 'high' : 'low';
+  }
+
+  function updatePrice(row) {
     const quote = row.querySelector('[id^="cp-currentPrice-"]');
     if (!quote) return;
     const open = price(row.querySelector('.yui-dt-col-OpeningPrice'));
@@ -88,7 +129,10 @@
 
   function refresh() {
     if (active && !active.isConnected) hideInfo();
-    positions.querySelectorAll('.yui-dt-data tr').forEach(update);
+    positions.querySelectorAll('.yui-dt-data tr').forEach(row => {
+      updatePrice(row);
+      updateMargin(row);
+    });
   }
 
   const tip = document.createElement('div');
@@ -196,7 +240,6 @@
     const market = marketFor(target);
     if (!market) return;
     hideInfo();
-    const page = typeof unsafeWindow === 'undefined' ? window : unsafeWindow;
     page.MarketChart?.show(market.id, false, market.name);
   }
 
@@ -223,7 +266,8 @@
       const element = target.nodeType === 1 ? target : target.parentElement;
       const cell = element?.closest('#divCurrentPositions td');
       if (!cell) return refresh();
-      if (cell.matches('.yui-dt-col-OpeningPrice, .yui-dt-col-CurrentPrice')) update(cell.parentElement);
+      if (cell.matches('.yui-dt-col-OpeningPrice, .yui-dt-col-CurrentPrice')) updatePrice(cell.parentElement);
+      if (cell.matches('.yui-dt-col-IMR, .yui-dt-col-NotionalValue')) updateMargin(cell.parentElement);
     }
   });
 

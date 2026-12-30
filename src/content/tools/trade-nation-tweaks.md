@@ -3,7 +3,7 @@
   "title": "See how far each price has moved since entry.",
   "name": "SVKO Trade Nation Tweaks",
   "group": "broker",
-  "summary": "See the percentage move beside each current price, check market details on hover and open Quick Chart from a Trade Nation position.",
+  "summary": "Compare price moves and margin rates in Open Positions. Hover for market details or click a price to open Trade Nation’s Quick Chart.",
   "label": "Open positions",
   "order": 14,
   "markets": ["Trade Nation CFD", "Trade Nation Spread"],
@@ -12,7 +12,7 @@
   "install": [
     "Install the complete userscript in Tampermonkey, then reload the Trade Nation platform in your desktop browser.",
     "Open the Open Positions tab. Expand a market to compare individual entries.",
-    "Rest the pointer on a market name for details or click the price to open Quick Chart."
+    "Hover over Est. Margin for the rate or the market name for details. Click a price to open Quick Chart."
   ],
   "related": ["trade-nation-hotkeys", "trading-statistics"],
   "illustration": "A pointer selects a green row with a percentage sign beside a small candlestick chart.",
@@ -21,6 +21,11 @@
       "file": "trade-nation-tweaks",
       "label": "Open Positions",
       "description": "Alder Labs is up 4.25% from the average entry. The two purchases have different entry prices. Hovering over the name shows trading hours and margin tiers."
+    },
+    {
+      "file": "trade-nation-tweaks-margin",
+      "label": "Est. Margin",
+      "description": "Hover over an amount to see its rate. A $150 margin on a $1,000 position gives 15.00%. The red underline marks a rate above 7.50%."
     }
   ]
 }
@@ -37,6 +42,12 @@ When I buy the same share at different prices, I want to see how far it has move
 **Current Price** now includes the percentage change from **Open Price**. If two equal purchases cost 98.00 and 102.00, their average is 100.00. At 104.25 the group shows **+4.25%**. Expand it to see **+6.38%** and **+2.21%** beside the same price.
 
 Rises appear in green, falls in red and zero in the usual text colour. The sign follows the price for both buys and sells. A fall of 1.50% reads **−1.50%** even on a short position. Use **Open P/L** to see the money gained or lost.
+
+### Compare margin rates
+
+Two positions can require the same cash margin but have different rates. Hover over **Est. Margin** to see the amount as a percentage of **Notional Value** for that row. For example, $150 on a $1,000 position is **15.00%**, while $150 on a $2,000 position is **7.50%**.
+
+A red underline marks rates above 7.50% and a green underline marks rates below it. At 7.50% the amount uses the usual text colour with no underline. The comparison uses the same two decimal places as the tooltip. The script uses the more precise figures behind the row when available, then falls back to the displayed amounts. This also works when you expand a group.
 
 ### Check the market without leaving the table
 
