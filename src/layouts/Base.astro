@@ -5,6 +5,7 @@ import '../styles/reading.css';
 import Icon from '../components/Icon.astro';
 import Reader from '../components/Reader.astro';
 import aiNotice from '../scripts/ai-notice.js?raw';
+import analyticsEvents from '../scripts/analytics-events.js?raw';
 import { repository, sourceDirectory } from '../lib';
 interface Props { title?: string; description?: string; noindex?: boolean; errorPage?: boolean; navigationPath?: string; structuredData?: Record<string, unknown>[]; }
 const { title='Trading tools for TradingView and CFD brokers', description='TradingView indicators for CFD charts, desktop browser userscripts and Trade Nation utilities. Read setup guides and inspect the source code.', noindex=false, errorPage=false, navigationPath=Astro.url.pathname, structuredData=[] } = Astro.props;
@@ -21,12 +22,12 @@ const schema=path==='/'?[{'@type':'WebSite',name:'Trading tools',url:Astro.site?
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 {import.meta.env.PROD&&<>
-<script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-JH4M2ZS15M"></script>
+<script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-8KY11ZNXL2"></script>
 <script is:inline>
  window.dataLayer = window.dataLayer || [];
  function gtag(){dataLayer.push(arguments);}
  gtag('js', new Date());
- gtag('config', 'G-JH4M2ZS15M');
+ gtag('config', 'G-8KY11ZNXL2', {cookie_domain: 'trading.cvladan.com', cookie_prefix: 'trading'});
 </script>
 </>}
 <title>{pageTitle}</title>
@@ -50,7 +51,7 @@ const schema=path==='/'?[{'@type':'WebSite',name:'Trading tools',url:Astro.site?
 </script>
 <script is:inline set:html={aiNotice}/>
 </head>
-<body>
+<body data-tool-name={path.startsWith('/tools/') ? title : undefined}>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="nav-wrap section-shell">
@@ -78,6 +79,7 @@ const schema=path==='/'?[{'@type':'WebSite',name:'Trading tools',url:Astro.site?
  <div class="footer-bottom"><span>© {new Date().getFullYear()} Vladan Colovic · SVKO</span><p>Independent tools. Not affiliated with TradingView, IG or Trade Nation. Illustrations use example data.</p></div>
 </div></footer>
 <Reader/>
+{import.meta.env.PROD && <script is:inline set:html={analyticsEvents}/>}
 <script>
   const theme = document.querySelector<HTMLButtonElement>('.theme-toggle')!;
   function updateThemeControl() {

@@ -21,6 +21,7 @@ export function previewAttributes(tool: Tool, index = 0, annotated = true) {
   const example = tool.data.screenshots[index];
   return {
     'data-enlarge': screenshotUrl(tool, index, annotated),
+    'data-tool-name': tool.data.name,
     'data-title': tool.data.name + ' · ' + example.label,
     'data-caption': example.description,
     'data-credit': screenshotCredit(tool, index).text,

@@ -30,7 +30,20 @@ npm run build
 npm run preview
 ```
 
-Astro builds static HTML from the Markdown entries in `src/content/tools/`. Shared layouts and components live in `src/layouts/` and `src/components/`; plain CSS lives in `src/styles/global.css`. Small browser scripts handle the colour theme, illustrative hover prices and decorative effects. No application backend, database or client framework is required. Production builds include Google Analytics using the shared `G-JH4M2ZS15M` web stream; filter reports by Hostname to view this site's traffic separately. The development server omits the tag.
+Astro builds static HTML from the Markdown entries in `src/content/tools/`. Shared layouts and components live in `src/layouts/` and `src/components/`. Plain CSS lives in `src/styles/global.css`. Small browser scripts handle the colour theme, illustrative hover prices and decorative effects. No application backend, database or client framework is required.
+
+## Website analytics
+
+Production builds use the Trading Tools GA4 web stream `G-8KY11ZNXL2`. The development server omits the tag and event handlers. These events record actions on the website. They cannot confirm that a visitor installed a script or added an indicator to a chart.
+
+| Event | What it records |
+| --- | --- |
+| `download_userscript` | A click on the userscript file download |
+| `open_indicator` | A click through to an indicator on TradingView |
+| `open_source_code` | A click through to a source file or the source directory on GitHub |
+| `open_install_guide` | A link to the installation guide or a tool’s setup steps, including direct and external visits to these destinations |
+
+Each event includes `tool_name` and `link_location`. General pages use `General` unless the link opens setup steps from a specific tool preview.
 
 ## Deployment
 

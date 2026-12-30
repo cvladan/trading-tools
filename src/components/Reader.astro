@@ -58,6 +58,7 @@ import Icon from './Icon.astro';
       reader.querySelector('p')!.textContent = text;
       reader.querySelector('small')!.textContent = link.dataset.credit!;
       guide.href = link.dataset.guide!;
+      guide.dataset.toolName = link.dataset.toolName!;
       guide.querySelector('span')!.textContent = guide.hash === '#setup' ? 'Setup guide' : 'Open guide';
       photo.alt = title + '. ' + text;
       setView(url.endsWith('-annotated.webp'));
