@@ -7,6 +7,12 @@ TradingView indicators and desktop browser userscripts with open source + commer
 - Main groups: Indicators and Userscripts
 - Each tool has a stable `/tools/<slug>/` page
 
+## Trade Nation userscripts
+
+[Trade Nation Tweaks](https://trading.cvladan.com/tools/trade-nation-tweaks/) adds percentage changes, market information and Quick Chart to Open Positions. [Trade Nation Hotkeys](https://trading.cvladan.com/tools/trade-nation-hotkeys/) adds entry lines and manual order shortcuts to supported charts.
+
+Upgrading from `Trade Nation Hotkeys - Market Buy/Sell`? Replace the old script in place. Keep only one copy enabled because a shortcut can send a real order.
+
 ## Development
 
 Use Node.js 22.12 or later and npm.
